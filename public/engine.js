@@ -33,7 +33,7 @@
         category: info.category,
         note: info.note,
         vacant: !!info.vacant,
-        url: ''
+        url: info.url || ''   // 公式サイトで裏取りした直接リンク。無ければ空→Google検索へ
       };
     });
 
