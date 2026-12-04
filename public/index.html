@@ -151,6 +151,21 @@
       stroke: #D97706;
       stroke-width: 2;
     }
+    /* お気に入りブースは選択していなくても常時パルスして目立たせる */
+    .booth-node.is-favorite:not(.is-selected) .booth-shape {
+      animation: favBoothPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes favBoothPulse {
+      0%, 100% { stroke: #D97706; stroke-width: 1.8; filter: drop-shadow(0 0 0.4px rgba(245, 158, 11, 0.55)); }
+      50%      { stroke: #FBBF24; stroke-width: 3.4; filter: drop-shadow(0 0 2.6px rgba(245, 158, 11, 0.95)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .booth-node.is-favorite:not(.is-selected) .booth-shape {
+        animation: none;
+        stroke: #F59E0B;
+        stroke-width: 2.6;
+      }
+    }
 
     .facility-node {
       cursor: pointer;
