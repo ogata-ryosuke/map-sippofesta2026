@@ -5,6 +5,32 @@
 
 ---
 
+## 入力情報（新イベントで事前に集めるもの）
+
+まずこれらを揃える。◎=必須 / ○=推奨 / 任意=無くても可。
+
+| # | 入力 | 要否 | 反映先（ファイル・キー） | 備考 |
+|---|---|---|---|---|
+| 1 | **会場レイアウト図**（PDF/画像） | ◎ | `index.html` の `<svg>`（Gemini生成）＋ `event.config.js` の `boothSpecs`/`facilities` | 地形・区画・出入口・施設・ブース配置の基準 |
+| 2 | **出店社一覧**（店名＋ブースNo.） | ◎ | `event.config.js` `stores`（＋空き番号 `vacant`） | URL or コピペ。ブース総数Nもここから自動導出 |
+| 3 | **イベント名・表記** | ◎ | `ui.mapTitle` / `ui.searchPrefix`、`index.html` title/meta/OGP | 例「Sippo Festa. 2026」 |
+| 4 | **会場名・開催日** | ◎ | `index.html`（title/免責）。SVGの出入口名と一致確認 | 会場名↔門名の整合は公開前チェック |
+| 5 | **公開URL（独自ドメイン）** | ◎ | `index.html` canonical/OGP、`wrangler.toml` `[[routes]]` | 同一Cloudflareアカウントのゾーン推奨 |
+| 6 | **GA4 測定ID**（G-XXXX） | ◎ | `index.html` gtag（`gtag/js?id=` と `config` の2箇所） | 計測 |
+| 7 | **作者情報**（IG投稿URL/アカウント） | ◎ | `index.html` ヘッダー `work_by` / フッター `#shareLink` / 免責 | 共有ボタンの飛び先 |
+| 8 | **非公式/公認の別** | ◎ | `index.html` 全体（非公式表記） | 非公式なら明記必須 |
+| 9 | ロゴ画像（透過PNG） | ○ | favicon一式（[scripts/gen-ogp.md](./scripts/gen-ogp.md)） | 無ければ汎用 |
+| 10 | カテゴリ分類方針 | ○ | `event.config.js` `categories` ＋ 各storeの`category` | food/goods/care/service |
+| 11 | 出典・確認日 | ○ | `index.html` フッター免責 | 「出典: ○○／確認日: YYYY-MM-DD」 |
+| 12 | 凡例に必要な特別マーク | 任意 | `event.config.js` `legend` | 水飲み場・待機所等。無ければ `[]` |
+| 13 | 特設エリア/施設 | 任意 | `event.config.js` `facilities` ＋ SVGの `data-facility` | ステージ・イベントエリア等 |
+| 14 | キッチンカー/フードエリア | 任意 | `event.config.js` `foodTrucks`（無ければ `null`） | 本数・開始座標・間隔・角度 |
+| 15 | テーマ色 | 任意 | `engine.css` `:root` or `index.html` inline `<style>` | 省略可 |
+
+> 最低限 **1・2・3・5・6・7（＋4・8は表記の正確性のため必須級）** があれば公開できる。
+
+---
+
 ## 0. 新リポジトリを用意
 ```bash
 # このリポジトリをテンプレとしてコピー（.git は持ち込まない）
@@ -53,11 +79,14 @@ OGP/GA/タイトルは静的HTML必須のため **`index.html`** 側で設定：
 ## 8. favicon を差し替え
 - ロゴ画像から `favicon.ico`/`favicon-16/32/192`/`apple-touch-icon.png` を生成（ImageMagick）。手順は gen-ogp と同じ要領。
 
-## 9. ローカル & ヘッドレス検証
+## 9. ローカル & ブラウザ回帰テスト
 ```bash
-npm run dev    # http://localhost:3000
+npm run dev      # http://localhost:3000 で目視
+npm run verify   # ブラウザ回帰テスト（ヘッドレスChrome・17項目・PASSで exit 0）
 ```
-最低限の確認：
+`npm run verify`（[scripts/verify.mjs](./scripts/verify.mjs)）は、EVENTロード／リスト件数／ブース・空き／フードトラック／凡例／見出し／検索／カテゴリ／お気に入りパルス／選択カード／ピンチズーム／スクロール折りたたみ→展開／GAイベント／コンソールエラーを自動検証。**変更の前後で実行してデグレを検知**する。
+
+目視でも確認：
 - リスト件数＝出店数（空き除外）、カテゴリ絞り込み、検索、★お気に入り（地図でパルス）
 - スマホ：ピンチズーム、キーボードで入力欄がせり上がる、Enter/検索でキーボードが閉じる
 - スクロールでマップ折りたたみ → 店舗タップで元サイズ

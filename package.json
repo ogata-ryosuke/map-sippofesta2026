@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "npx serve public",
-    "deploy": "npx wrangler deploy"
+    "deploy": "npx wrangler deploy",
+    "verify": "node scripts/verify.mjs"
   }
 }
