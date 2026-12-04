@@ -37,7 +37,17 @@
 rsync -a --exclude='.git' --exclude='node_modules' map-sippofesta2026/ map-<event>/
 cd map-<event> && git init && git add -A && git commit -m "chore: scaffold from event-map framework"
 ```
-- `misc/`（元会場図PDF/画像）と `SHARE_LINKS.md` は中身を差し替える。
+
+### 差し替えるファイル（イベント固有）／そのまま使うファイル（共通）
+| 差し替える（イベント固有） | そのまま（共通エンジン/基盤） |
+| --- | --- |
+| `public/index.html`（メタ/OGP/GA＋会場SVG＋凡例コンテナ） | `public/engine.js` / `public/engine.css` |
+| `public/event.config.js`（店舗/カテゴリ/施設/boothSpecs/ui/legend/foodTrucks） | `scripts/verify.mjs`（回帰テスト） |
+| `public/ogp.png` / `public/favicon*` | `wrangler.toml` 構造・`_headers`・`.node-version`・`package.json` |
+| `misc/`（元会場図）・`SHARE_LINKS.md`（UTMのsource/campaign） | `FRAMEWORK.md` / `prompts/` / `scripts/gen-ogp.md` |
+| `wrangler.toml` の `name`／独自ドメイン | — |
+
+> まず `public/event.config.js` の中身を新イベントのデータに、`public/index.html` の `EVENT-SPECIFIC` ブロックと `<svg>` を差し替える、の2つが主作業。
 
 ## 1. 会場図（公式マップ）を入手
 - 公式が出す会場レイアウト（PDF/画像）を `misc/` に保存（解析用・消さない）。

@@ -8,6 +8,13 @@
     const UI = EVENT.ui || {};
     const LEGEND = EVENT.legend || [];
 
+    // 設定の最低限チェック（新イベントの設定漏れを早期に気づく。console.warnのみ＝致命的でない）
+    (function validateEvent() {
+      if (!window.EVENT) { console.warn('[event-map] window.EVENT が未定義です（event.config.js を読み込めていません）'); return; }
+      const miss = ['categories', 'stores', 'facilities', 'boothSpecs', 'storageKey'].filter(k => !EVENT[k]);
+      if (miss.length) console.warn('[event-map] event.config.js に不足キー:', miss.join(', '));
+    })();
+
     // ブース総数は設定（stores / boothSpecs）の最大番号から導出（イベント非依存）
     const BOOTH_COUNT = Math.max(
       0,
@@ -153,7 +160,42 @@
       }
     }
 
+    // ブース描画のモード切替：
+    //  - boothSpecs がある（従来・しっぽフェスタ）→ 座標から矩形を生成（renderBoothsFromSpecs）
+    //  - boothSpecs が空 → AI生成SVGに直接ある .booth-node[data-booth-id] に interaction を付与（wireBoothsFromSvg）
     function renderBooths() {
+      if (Object.keys(BOOTH_SPECS || {}).length) renderBoothsFromSpecs();
+      else wireBoothsFromSvg();
+    }
+
+    // data-booth 方式（将来イベント）：SVGに直接描かれたブースへ状態クラス＋クリックを付与
+    function wireBoothsFromSvg() {
+      document.querySelectorAll('.booth-node[data-booth-id]').forEach(g => {
+        const id = g.getAttribute('data-booth-id');
+        const store = STORES.find(s => s.id === id);
+        g.classList.toggle('is-vacant', !!(store && store.vacant));
+        g.classList.toggle('is-favorite', favorites.has(id));
+        g.classList.toggle('is-selected', state.selectedBoothId === id);
+        if (!g.dataset.wired) {
+          g.dataset.wired = '1';
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectBooth(id, { scrollList: true, focusMap: true, source: 'map' });
+          });
+        }
+      });
+    }
+
+    // ブース中心座標（boothSpecs 優先、無ければSVGの getBBox）
+    function boothGeom(id) {
+      const s = BOOTH_SPECS[String(id)];
+      if (s) return { cx: s.x + s.w / 2, cy: s.y + s.h / 2 };
+      const el = document.querySelector('.booth-node[data-booth-id="' + id + '"]');
+      if (el && el.getBBox) { try { const b = el.getBBox(); return { cx: b.x + b.width / 2, cy: b.y + b.height / 2 }; } catch (e) {} }
+      return null;
+    }
+
+    function renderBoothsFromSpecs() {
       const NS = 'http://www.w3.org/2000/svg';
       boothsLayer.innerHTML = '';
 
@@ -473,16 +515,16 @@
       }
 
       const store = STORES.find(s => s.id === String(id));
-      const spec = BOOTH_SPECS[String(id)];
-      if (!store || !spec) return;
+      const geom = boothGeom(id);
+      if (!store || !geom) return;
 
       track('select_booth', { booth_id: store.id, booth_name: store.name, category: store.category, source });
 
-      const boothEl = boothsLayer.querySelector(`[data-booth-id="${store.id}"]`);
+      const boothEl = document.querySelector('.booth-node[data-booth-id="' + store.id + '"]');
       if (boothEl) boothEl.classList.add('is-selected');
 
-      const cx = spec.x + spec.w / 2;
-      const cy = spec.y + spec.h / 2;
+      const cx = geom.cx;
+      const cy = geom.cy;
       drawHighlightAt(cx, cy, `${store.id}: ${store.name}`, 16);
 
       if (focusMap) {

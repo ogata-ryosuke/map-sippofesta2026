@@ -126,5 +126,21 @@ registerLine(ids[], startX, startY, stepX, stepY, w, h, fill, stroke, angle)。
 4. ローカル＆ヘッドレスで、ブースが正しい位置に乗るか・施設クリック・凡例表示を確認（RUNBOOK 9）。
 5. ズレがあれば registerLine の startX/startY/stepX/stepY/angle を微調整。
 
-## 発展：ID管理をSVGに寄せる（任意）
-`boothsLayer` にプログラム描画する代わりに、Geminiに **ブース矩形を `<rect class="booth-shape" data-booth="N">` 付きで直接出力**させ、エンジン側を `getBBox()` で座標取得する実装に変えると、boothSpecs の手打ちが不要になり ID が SVG 内で完結する。engine の `renderBooths()` を「boothSpecs から生成」→「既存の data-booth 矩形に interaction を付与」に変更すれば移行可能。
+## data-booth 方式（engine 対応済み・推奨）
+`event.config.js` の `boothSpecs` を**空 `{}`**にすると、engine は boothSpecs から生成せず、**SVG内に直接あるブースノード**を使う（`wireBoothsFromSvg`／中心座標は `getBBox`）。
+この場合、出力(2)の `registerLine` 群は不要で、代わりに**ブースを次の形で `boothsLayer` 内に直接出力**する（＝座標とIDがSVGで完結・二重管理なし）:
+
+```html
+<g id="boothsLayer">
+  <g class="booth-node" data-booth-id="3" transform="rotate(0 410 500)">
+    <rect class="booth-shape" x="400" y="492" width="20" height="16" rx="2" fill="#B9A4D6" stroke="#7E65A3" stroke-width="1.1"/>
+    <text class="booth-text" x="410" y="503" text-anchor="middle" font-size="8.6" font-weight="800" fill="#1F2937">3</text>
+  </g>
+  <!-- …全ブース（番号=出店社No.）… -->
+</g>
+```
+- `data-booth-id` は出店社リストのブースNo.。engine が `is-vacant`/`is-favorite`/`is-selected` とクリックを自動付与する。
+- 塗りはエリアごとに変える（カテゴリ色ではなく区画色でよい）。番号100以上は `font-size="7.6"`。
+- 空きブースも矩形は出力してよい（engine が `stores` の `vacant` を見て減光する）。
+
+> 注意: この経路は現行イベント（boothSpecs 使用）のブラウザ回帰テストでは通らない。初回採用時に `npm run verify` 相当の確認を実データで行うこと。

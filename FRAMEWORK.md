@@ -64,8 +64,11 @@ window.EVENT = {
 - meta・OGP・GA4・作者/共有リンク・出典/確認日は、SNSクローラ対策で **`index.html` に静的**（`EVENT-SPECIFIC` マーカーで集約）。
 
 ## 既知の設計メモ / 今後の改善余地
-- **会場SVGとboothSpecsの二重管理**：現状は base SVG（地形）＋ `boothSpecs`（座標）が別。
-  将来は AI生成SVG のブース矩形に `data-booth="番号"` を持たせ、エンジンが `getBBox()` で座標取得する方式に寄せると一本化できる（RUNBOOK の「発展」参照）。
+- **ブース描画は dual-mode（engine 対応済み）**：
+  - `boothSpecs` に座標がある → そこから矩形生成（現行・しっぽフェスタ）。
+  - `boothSpecs` が空 `{}` → AI生成SVGの `.booth-node[data-booth-id]` を使い、engine が状態クラス＋クリックを付与（座標は `getBBox`）。
+  後者にすると**座標とIDがSVGで完結・二重管理なし**。→ [prompts/svg-from-map.md](./prompts/svg-from-map.md) の「data-booth 方式」。
+  ※ data-booth 経路は現行の回帰テストでは通らないため、初回採用時に実データで検証すること。
 - **OGP/メタは静的必須**：JSで動的に差し込んでもSNSクローラは読まないため、`index.html` に直書き。
 - **buildなし**：Tailwindは CDN、JSはプレーン。Cloudflare Pages/Workers のGit連携でそのまま配信。
 
