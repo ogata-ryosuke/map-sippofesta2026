@@ -45,6 +45,14 @@ Worker + Static Assets 形式）。初回のみダッシュボードでこのリ
 `wrangler.toml` の `[assets] directory = "./public"` を読み取り、`public/` を
 静的アセットとして配信します。接続後は `main` への push ごとに自動デプロイされます。
 
+### 公開URL（カスタムドメイン）
+
+本番URL: **https://sippofesta2026.variantcode.co.jp**
+
+`wrangler.toml` の `[[routes]] custom_domain = true` で設定済み。`variantcode.co.jp`
+は同一 Cloudflare アカウントのゾーンのため、初回デプロイ時に DNS レコードと
+証明書が自動で作成されます（手動の DNS 設定は不要）。
+
 CLI から手動デプロイする場合（Node.js 22.12+ が必要。初回は `npx wrangler login`）:
 
 ```bash

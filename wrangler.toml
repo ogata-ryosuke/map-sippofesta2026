@@ -5,3 +5,9 @@ compatibility_date = "2025-01-01"
 # corp と同じ Worker + Static Assets 形式。
 [assets]
 directory = "./public"
+
+# カスタムドメイン。variantcode.co.jp は同一アカウントのゾーンなので、
+# デプロイ時に DNS レコードと証明書が自動で設定される。
+[[routes]]
+pattern = "sippofesta2026.variantcode.co.jp"
+custom_domain = true
