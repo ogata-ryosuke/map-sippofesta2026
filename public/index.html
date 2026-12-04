@@ -591,8 +591,8 @@
       </div>
 
       <!-- 非公式・免責フッター -->
-      <footer class="shrink-0 border-t border-stone-200 bg-stone-50 px-3 py-2 text-[10px] leading-relaxed text-stone-500">
-        <details>
+      <footer class="shrink-0 border-t border-stone-200 bg-stone-50 px-3 py-2 text-[10px] leading-relaxed text-stone-500 flex items-start justify-between gap-3">
+        <details class="flex-1 min-w-0">
           <summary class="cursor-pointer font-bold hover:text-stone-700">このマップについて / 免責事項</summary>
           <div class="mt-1.5 space-y-1">
             <p>本サイトは有志による<strong class="text-stone-600">非公式のファン制作マップ</strong>です。「Sippo Festa.」の運営・主催とは一切関係がなく、公認も受けていません。</p>
@@ -602,6 +602,12 @@
             <p>アクセス解析のため Google アナリティクス（Cookie を使用）を利用しています。収集データは匿名の統計目的のみに使用し、ブラウザの設定や拡張機能で無効化できます。詳細は <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="font-bold text-pink-600 hover:text-pink-700 underline">Google のプライバシーポリシー</a> をご覧ください。</p>
           </div>
         </details>
+        <a id="shareLink" href="https://www.instagram.com/p/DggufDaPEOX/" target="_blank" rel="noopener noreferrer"
+           class="shrink-0 inline-flex items-center gap-1 font-bold text-pink-600 hover:text-pink-700 transition"
+           aria-label="このマップを共有（Instagramの投稿を開く）" title="共有（Instagramの投稿を開く）">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>共有</span>
+        </a>
       </footer>
     </section>
   </div>
@@ -1467,6 +1473,11 @@
     fcLink.addEventListener('click', () => {
       const s = STORES.find(x => x.id === state.selectedBoothId);
       if (s) track('click_shop_link', { booth_id: s.id, booth_name: s.name, source: 'card' });
+    });
+
+    // 共有ボタン（Instagram投稿へ誘導）
+    document.getElementById('shareLink').addEventListener('click', () => {
+      track('share_click', { method: 'instagram_post' });
     });
 
     function toggleFavorite(id) {
