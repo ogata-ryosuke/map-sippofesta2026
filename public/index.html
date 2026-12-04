@@ -152,6 +152,14 @@
       stroke: #D97706;
       stroke-width: 2;
     }
+    /* 空きブース（出店なし）：薄く表示・操作不可 */
+    .booth-node.is-vacant {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+    .booth-node.is-vacant .booth-text {
+      fill: #9CA3AF;
+    }
     /* お気に入りブースは選択していなくても常時パルスして目立たせる */
     .booth-node.is-favorite:not(.is-selected) .booth-shape {
       animation: favBoothPulse 1.3s ease-in-out infinite;
@@ -572,7 +580,7 @@
         </div>
 
         <div class="flex items-center justify-between mt-1.5 px-0.5 text-[11px] text-stone-500">
-          <span id="resultCount">全 132 ブースを表示中</span>
+          <span id="resultCount">全 128 店舗を表示中</span>
           <span>リストタップでマップをハイライト</span>
         </div>
       </div>
@@ -613,15 +621,15 @@
 
     // PDF（SF26wmap.pdf）テキストから抽出した店舗情報（1〜132番）
     const RAW_STORE_INFO = {
-      1: { name: 'ブース 1', category: 'goods', note: '最下部右端（紫系ブース）' },
-      2: { name: 'ブース 2', category: 'goods', note: '最下部右寄り（紫系ブース）' },
+      1: { name: '空きブース', category: 'vacant', note: '（出店なし）', vacant: true },
+      2: { name: '空きブース', category: 'vacant', note: '（出店なし）', vacant: true },
       3: { name: 'EZOG', category: 'goods', note: '最下部並び（3番）' },
-      4: { name: 'ブース 4', category: 'goods', note: '最下部並び（4番）' },
-      5: { name: 'ThreeB', category: 'goods', note: '最下部並び（5番）' },
-      6: { name: 'AIRBUGGY / (株)ベリー', category: 'goods', note: 'ペットカート・グッズ' },
-      7: { name: 'ブース 7', category: 'goods', note: '最下部並び（7番）' },
-      8: { name: "RAWFOOD PRO'S Diara", category: 'food', note: 'ローフード・フード関連' },
-      9: { name: 'ブース 9', category: 'goods', note: '左下縦列の最下段（紫系）' },
+      4: { name: 'ThreeB', category: 'goods', note: '最下部並び（4番）' },
+      5: { name: '(株)ベリー', category: 'goods', note: 'ペットカート・グッズ' },
+      6: { name: 'AIRBUGGY', category: 'goods', note: 'ペットカート・グッズ' },
+      7: { name: "RAWFOOD PRO'S Diara", category: 'food', note: 'ローフード・フード関連' },
+      8: { name: '空きブース', category: 'vacant', note: '（出店なし）', vacant: true },
+      9: { name: '空きブース', category: 'vacant', note: '（出店なし）', vacant: true },
       10: { name: 'ドッグビストロピーチ', category: 'food', note: '左下縦列（10番）' },
       11: { name: 'ペットシエスタ国立', category: 'care', note: '左下縦列（11番）' },
       12: { name: 'ペット家ヨシナガ', category: 'goods', note: '左下縦列の最上段（12番）' },
@@ -631,7 +639,7 @@
       16: { name: 'ドッグフード工房', category: 'food', note: '中央右寄り縦列' },
       17: { name: 'RiMarvie', category: 'goods', note: '中央右寄り縦列' },
       18: { name: 'ペットジョーカー', category: 'goods', note: '中央右寄り縦列' },
-      19: { name: 'Nanala', category: 'goods', note: '中央右寄り縦列' },
+      19: { name: 'Nanala＊', category: 'goods', note: '中央右寄り縦列' },
       20: { name: 'UNATO', category: 'goods', note: '中央右寄り縦列' },
       21: { name: 'Dr.WANDEL', category: 'care', note: 'デンタル・ケア関連' },
       22: { name: '首輪とおやつの専門店 Diange', category: 'goods', note: '首輪・おやつ' },
@@ -643,7 +651,7 @@
       28: { name: 'きゃなヤギチー', category: 'food', note: '中央右寄り縦列・最上段' },
       29: { name: 'NAAF PREMIUM FOOD', category: 'food', note: 'プレミアムフード' },
       30: { name: 'Happier/ONE CAFE', category: 'food', note: 'カフェ・フード' },
-      31: { name: '金虎〜犬とおさかな〜', category: 'food', note: 'おさかな・フード' },
+      31: { name: '金虎～鰹犬とおさかな～', category: 'food', note: 'おさかな・フード' },
       32: { name: 'テラケアブラシのブランシュ', category: 'care', note: 'ブラシ・ケア用品' },
       33: { name: '鹿肉工房', category: 'food', note: '鹿肉・おやつ' },
       34: { name: 'WAN LIFE', category: 'goods', note: 'ライフスタイル・グッズ' },
@@ -655,7 +663,7 @@
       40: { name: 'DEVAN', category: 'goods', note: '中央右寄り縦列（40番）' },
       41: { name: 'モアリッチ株式会社', category: 'care', note: 'ケア・サプリ関連' },
       42: { name: 'ベニソンドック・ainowa', category: 'food', note: 'ベニソン・フード' },
-      43: { name: 'わんにゃんぬ〜る', category: 'care', note: '中央右寄り縦列・最上段' },
+      43: { name: 'わんにゃんぬ～る', category: 'care', note: '中央右寄り縦列・最上段' },
       44: { name: 'SUN BULL', category: 'goods', note: '右側斜め列・上端' },
       45: { name: 'Doggy Box', category: 'goods', note: '右側斜め列（45番）' },
       46: { name: '仙台牛タン amimaru', category: 'food', note: '牛タン・おやつ' },
@@ -663,7 +671,7 @@
       48: { name: 'BIBICHE', category: 'goods', note: '右側斜め列（48番）' },
       49: { name: 'braaa', category: 'goods', note: '右側斜め列（49番）' },
       50: { name: 'ミネターズドッグフード', category: 'food', note: 'ドッグフード' },
-      51: { name: 'enex', category: 'goods', note: '右側斜め列・下端' },
+      51: { name: 'ene☆', category: 'goods', note: '右側斜め列・下端' },
       52: { name: '日本ペットフード株式会社', category: 'food', note: 'ドッグフード・栄養食' },
       53: { name: '無添加おやつと犬服の milkypupu', category: 'food', note: '無添加おやつ・犬服' },
       54: { name: 'natural dog treats LMA', category: 'food', note: 'ナチュラルおやつ' },
@@ -677,10 +685,10 @@
       62: { name: 'ブルすけのおみせ by lumica', category: 'goods', note: '上段右寄り下列' },
       63: { name: '株式会社フロントベル', category: 'goods', note: '上段右寄り下列' },
       64: { name: 'SANCTUARY', category: 'goods', note: '上段右寄り下列' },
-      65: { name: 'シームーン', category: 'goods', note: '上段右寄り下列' },
-      66: { name: 'napani / わんちゃん応急救護室(C)', category: 'care', note: '上段右寄り下列・左端' },
+      65: { name: '㈱シームーン', category: 'goods', note: '上段右寄り下列' },
+      66: { name: 'napani', category: 'care', note: '上段右寄り下列・左端' },
       67: { name: 'ユニ・チャーム', category: 'care', note: '上段右寄り上列・右端' },
-      68: { name: '犬 TENNOTTO', category: 'goods', note: '上段右寄り上列' },
+      68: { name: '犬靴TENNOTTO', category: 'goods', note: '上段右寄り上列' },
       69: { name: 'LASER STYLE', category: 'goods', note: 'レーザー加工・グッズ' },
       70: { name: '小型犬歯ブラシ MIGAKENDE', category: 'care', note: '歯ブラシ・オーラルケア' },
       71: { name: 'AZERIA', category: 'goods', note: '上段右寄り上列' },
@@ -713,12 +721,12 @@
       98: { name: "Vet'sLabo", category: 'care', note: 'ベッツラボ・ケア' },
       99: { name: 'Keep Clean', category: 'care', note: '消臭・ケア関連' },
       100: { name: '東京メニックス', category: 'care', note: '下部左側斜め上列' },
-      101: { name: 'one affection', category: 'goods', note: '下部左側斜め上列' },
+      101: { name: '9ene affection', category: 'goods', note: '下部左側斜め上列' },
       102: { name: 'やさしいペットフード Groobee', category: 'food', note: 'ペットフード' },
       103: { name: 'Luke&Shatz', category: 'goods', note: '下部左側斜め上列' },
       104: { name: 'レーザー加工のお店 fortuna', category: 'goods', note: 'レーザー加工・名入れ' },
       105: { name: 'TIALOHA Hawaii', category: 'goods', note: 'ハワイアン・グッズ' },
-      106: { name: 'わんラパにゃんラパ', category: 'goods', note: '下部左側斜め上列・左端' },
+      106: { name: 'わんラバにゃんラバ', category: 'goods', note: '下部左側斜め上列・左端' },
       107: { name: '信州さくらファクトリー', category: 'food', note: '信州・おやつ' },
       108: { name: 'tane', category: 'goods', note: '下部左側斜め下列' },
       109: { name: '犬のおやつ屋さん ShinShin', category: 'food', note: 'おやつ屋さん' },
@@ -727,7 +735,7 @@
       112: { name: 'LOT PREMIER', category: 'goods', note: '下部左側斜め下列' },
       113: { name: '首輪・リード工房 YOU-I PET(ユイペット)', category: 'goods', note: '首輪・リード工房' },
       114: { name: 'PEAKY', category: 'goods', note: '下部左側斜め下列' },
-      115: { name: 'ダッドウェイペット', category: 'goods', note: 'ペット用品・おもちゃ' },
+      115: { name: '㈱ダッドウェイペット', category: 'goods', note: 'ペット用品・おもちゃ' },
       116: { name: 'Nalaugh', category: 'goods', note: '下部左側斜め下列・左端' },
       117: { name: 'Happy Smiling', category: 'goods', note: '最上段アーチ・右端' },
       118: { name: 'Nao ドッグマッサージ', category: 'care', note: 'ドッグマッサージ' },
@@ -741,7 +749,7 @@
       126: { name: 'HOZI by sachial', category: 'goods', note: '北西斜めアーチ' },
       127: { name: 'Radymon', category: 'goods', note: '北西斜めアーチ' },
       128: { name: 'PURELUXE', category: 'food', note: 'ピュアラックス・フード' },
-      129: { name: 'Petit Blanche', category: 'goods', note: '北西斜めアーチ' },
+      129: { name: 'Petit Blanche87', category: 'goods', note: '北西斜めアーチ' },
       130: { name: 'Buddy-Buddy', category: 'goods', note: '北西斜めアーチ' },
       131: { name: 'OPEN12', category: 'goods', note: '北西斜めアーチ' },
       132: { name: "Popu's Natural Dog Cafe", category: 'food', note: '北西斜めアーチ・左端' }
@@ -757,9 +765,13 @@
         name: info.name,
         category: info.category,
         note: info.note,
+        vacant: !!info.vacant,
         url: ''
       };
     });
+
+    // 出店中ブース数（空きを除く）
+    const OCCUPIED_COUNT = STORES.filter(s => !s.vacant).length;
 
     // マップ上でクリック可能な特設エリア・施設情報
     const FACILITIES = {
@@ -1057,6 +1069,7 @@
         const g = document.createElementNS(NS, 'g');
         g.setAttribute('class', 'booth-node');
         g.setAttribute('data-booth-id', store.id);
+        if (store.vacant) g.classList.add('is-vacant');
         if (favorites.has(store.id)) g.classList.add('is-favorite');
         if (state.selectedBoothId === store.id) g.classList.add('is-selected');
 
@@ -1463,6 +1476,7 @@
     function renderStoreList() {
       const q = state.searchQuery.trim().toLowerCase();
       const filtered = STORES.filter(store => {
+        if (store.vacant) return false; // 空きブースはリストに出さない
         if (state.activeCategory === 'favorite') {
           if (!favorites.has(store.id)) return false;
         } else if (state.activeCategory !== 'all') {
@@ -1476,7 +1490,7 @@
         );
       });
 
-      resultCountEl.textContent = `${filtered.length} 件 / 全 ${STORES.length} ブース`;
+      resultCountEl.textContent = `${filtered.length} 件 / 全 ${OCCUPIED_COUNT} 店舗`;
 
       if (filtered.length === 0) {
         storeListEl.innerHTML = `
