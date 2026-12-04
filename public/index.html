@@ -1001,6 +1001,11 @@
       return `https://www.google.com/search?q=${encodeURIComponent(`Sippo Festa ${store.name}`)}`;
     }
 
+    // GA4 イベント送信（gtag 未読込／ブロック時も安全に無視）
+    function track(name, params) {
+      try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
+    }
+
     function saveFavorites() {
       try {
         localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
@@ -1105,7 +1110,7 @@
 
         g.addEventListener('click', (e) => {
           e.stopPropagation();
-          selectBooth(store.id, { scrollList: true, focusMap: true });
+          selectBooth(store.id, { scrollList: true, focusMap: true, source: 'map' });
         });
 
         boothsLayer.appendChild(g);
@@ -1367,7 +1372,7 @@
      * 7. ブース選択・施設選択・リスト連動
      * =========================================================================
      */
-    function selectBooth(id, { scrollList = false, focusMap = true } = {}) {
+    function selectBooth(id, { scrollList = false, focusMap = true, source = 'unknown' } = {}) {
       state.selectedBoothId = id;
       state.selectedFacilityId = null;
       clearHighlights();
@@ -1380,6 +1385,8 @@
       const store = STORES.find(s => s.id === String(id));
       const spec = BOOTH_SPECS[String(id)];
       if (!store || !spec) return;
+
+      track('select_booth', { booth_id: store.id, booth_name: store.name, category: store.category, source });
 
       const boothEl = boothsLayer.querySelector(`[data-booth-id="${store.id}"]`);
       if (boothEl) boothEl.classList.add('is-selected');
@@ -1427,6 +1434,8 @@
       const facEl = document.querySelector(`.facility-node[data-facility="${facId}"]`);
       if (facEl) facEl.classList.add('is-selected');
 
+      track('select_facility', { facility_id: facId, facility_name: fac.title });
+
       drawHighlightAt(fac.cx, fac.cy, fac.title, 24);
 
       if (focusMap) {
@@ -1454,10 +1463,23 @@
       toggleFavorite(state.selectedBoothId);
     });
 
+    // フローティングカードのHP/検索リンク（外部遷移）
+    fcLink.addEventListener('click', () => {
+      const s = STORES.find(x => x.id === state.selectedBoothId);
+      if (s) track('click_shop_link', { booth_id: s.id, booth_name: s.name, source: 'card' });
+    });
+
     function toggleFavorite(id) {
       if (favorites.has(id)) favorites.delete(id);
       else favorites.add(id);
       saveFavorites();
+
+      const favStore = STORES.find(s => s.id === String(id));
+      track('toggle_favorite', {
+        action: favorites.has(id) ? 'add' : 'remove',
+        booth_id: String(id),
+        booth_name: favStore ? favStore.name : ''
+      });
 
       const boothEl = boothsLayer.querySelector(`[data-booth-id="${id}"]`);
       if (boothEl) boothEl.classList.toggle('is-favorite', favorites.has(id));
@@ -1543,7 +1565,10 @@
         `;
 
         row.addEventListener('click', (e) => {
-          if (e.target.closest('.hp-btn')) return;
+          if (e.target.closest('.hp-btn')) {
+            track('click_shop_link', { booth_id: store.id, booth_name: store.name, source: 'list' });
+            return;
+          }
           if (e.target.closest('.fav-btn')) {
             e.stopPropagation();
             toggleFavorite(store.id);
@@ -1553,7 +1578,7 @@
           if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
           // 次はマップを見たいので、畳んでいたマップを元サイズに戻す
           expandMapView();
-          selectBooth(store.id, { scrollList: false, focusMap: true });
+          selectBooth(store.id, { scrollList: false, focusMap: true, source: 'list' });
         });
 
         frag.appendChild(row);
@@ -1563,10 +1588,17 @@
       storeListEl.appendChild(frag);
     }
 
+    let searchTrackTimer = null;
     searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
       renderStoreList();
+      // 入力が落ち着いてから1回だけ送信（キーストローク毎に送らない）
+      clearTimeout(searchTrackTimer);
+      const term = state.searchQuery.trim();
+      if (term.length >= 1) {
+        searchTrackTimer = setTimeout(() => track('search', { search_term: term }), 900);
+      }
     });
 
     // Enter / キーボードの「検索」キーでフォーカスを外してキーボードを閉じる
@@ -1589,6 +1621,7 @@
     document.querySelectorAll('.cat-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         state.activeCategory = chip.dataset.cat;
+        track('select_category', { category: chip.dataset.cat });
         document.querySelectorAll('.cat-chip').forEach(c => c.classList.toggle('is-active', c === chip));
         renderStoreList();
       });
