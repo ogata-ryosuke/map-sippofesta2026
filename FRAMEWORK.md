@@ -48,9 +48,15 @@ window.EVENT = {
   // IIFE内の registerLine() ヘルパーで列ごとに生成（booths-from-list プロンプト参照）
   boothSpecs: { /* 1..N */ },
   // 動的UIの固有文言（engine が描画時に適用。ベタ書き禁止でここへ）
-  ui: { mapTitle: 'Sippo Festa. 2026 会場 MAP', searchPlaceholder: '番号・店名・キーワードで検索（例: …）' },
+  ui: {
+    mapTitle: 'Sippo Festa. 2026 会場 MAP',
+    searchPlaceholder: '番号・店名・キーワードで検索（例: …）',
+    searchPrefix: 'Sippo Festa',          // 店舗HPのGoogle検索に付ける接頭辞
+  },
   // 凡例（symbol: 'heart' | 'drop' | 'dot'）。不要なら []
   legend: [ { symbol:'heart', color:'#F472B6', labelColor:'#BE185D', label:'ちょっと待っててルーム' } ],
+  // キッチンカー列の配置（飲食エリア）。無い会場は null
+  foodTrucks: { count: 15, startX: 198, startY: 774, stepX: 21, stepY: 8.4, angle: 22 },
 };
 ```
 

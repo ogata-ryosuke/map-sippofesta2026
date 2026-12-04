@@ -36,12 +36,6 @@
     // マップ上でクリック可能な特設エリア・施設情報
     
 
-    /**
-     * =========================================================================
-     * 2. 元のマップ（SF26wmap.pdf）の正確なブース座標・回転・色分け定義
-     * =========================================================================
-     */
-    
 
     
 
@@ -90,7 +84,8 @@
 
     function getStoreUrl(store) {
       if (store.url && store.url.trim() !== '') return store.url;
-      return `https://www.google.com/search?q=${encodeURIComponent(`Sippo Festa ${store.name}`)}`;
+      const prefix = UI.searchPrefix ? `${UI.searchPrefix} ` : '';
+      return `https://www.google.com/search?q=${encodeURIComponent(`${prefix}${store.name}`)}`;
     }
 
     // GA4 イベント送信（gtag 未読込／ブロック時も安全に無視）
@@ -109,15 +104,18 @@
      * 4. キッチンカー列・SVGブース描画
      * =========================================================================
      */
+    // キッチンカー列。配置は event.config.js の foodTrucks から（無ければ描画しない）
     function renderFoodTrucks() {
       const NS = 'http://www.w3.org/2000/svg';
       foodTrucksLayer.innerHTML = '';
-      // 飲食エリア上辺に沿って15台の小型トラックシルエットを配置
-      for (let i = 0; i < 15; i++) {
-        const x = 198 + i * 21;
-        const y = 774 + i * 8.4;
+      const ft = EVENT.foodTrucks;
+      if (!ft || !ft.count) return;
+      const { count, startX, startY, stepX = 0, stepY = 0, angle = 0 } = ft;
+      for (let i = 0; i < count; i++) {
+        const x = startX + i * stepX;
+        const y = startY + i * stepY;
         const g = document.createElementNS(NS, 'g');
-        g.setAttribute('transform', `translate(${x}, ${y}) rotate(22)`);
+        g.setAttribute('transform', `translate(${x}, ${y}) rotate(${angle})`);
 
         const body = document.createElementNS(NS, 'rect');
         body.setAttribute('x', '0');

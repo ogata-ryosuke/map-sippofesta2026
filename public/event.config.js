@@ -324,7 +324,11 @@
   const UI = {
     mapTitle: 'Sippo Festa. 2026 会場 MAP',          // マップ左上の見出し
     searchPlaceholder: '番号・店名・キーワードで検索（例: 15, AIRBUGGY, おやつ）',
+    searchPrefix: 'Sippo Festa',                      // 店舗の「HP検索」Google検索に付ける接頭辞
   };
+
+  // キッチンカー列の配置（飲食エリア）。無い会場は null にする
+  const FOOD_TRUCKS = { count: 15, startX: 198, startY: 774, stepX: 21, stepY: 8.4, angle: 22 };
 
   // 凡例（SVG内に描画）。symbol: 'heart' | 'drop' | 'dot'。不要なら []。
   const LEGEND = [
@@ -340,5 +344,6 @@
     boothSpecs: BOOTH_SPECS,
     ui: UI,
     legend: LEGEND,
+    foodTrucks: FOOD_TRUCKS,
   };
 })();
