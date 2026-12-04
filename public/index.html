@@ -1167,35 +1167,98 @@
       applyViewportTransform(true);
     });
 
-    // ドラッグ＆スワイプパン操作
+    // ドラッグ＆スワイプパン / ピンチズーム操作
+    const activePointers = new Map(); // pointerId -> { x, y }（client座標）
     let dragging = false;
     let dragOrigin = { x: 0, y: 0, tx: 0, ty: 0 };
+    let pinch = null; // { startDist, startScale, anchorCx, anchorCy }
 
+    // client座標 → viewBox(820x980)座標（preserveAspectRatio="xMidYMid meet" のレターボックス余白を考慮）
     function clientToSvgUnit(clientX, clientY) {
       const rect = svgEl.getBoundingClientRect();
-      const scale = Math.max(820 / rect.width, 980 / rect.height);
-      return { x: clientX * scale, y: clientY * scale };
+      const contentScale = Math.min(rect.width / 820, rect.height / 980);
+      const offsetX = (rect.width - 820 * contentScale) / 2;
+      const offsetY = (rect.height - 980 * contentScale) / 2;
+      return {
+        x: (clientX - rect.left - offsetX) / contentScale,
+        y: (clientY - rect.top - offsetY) / contentScale,
+      };
+    }
+
+    const pointersArray = () => [...activePointers.values()];
+
+    function beginDragFromPoint(clientX, clientY) {
+      const pt = clientToSvgUnit(clientX, clientY);
+      dragging = true;
+      dragOrigin = { x: pt.x, y: pt.y, tx: state.tx, ty: state.ty };
+    }
+
+    // 2本指になったらピンチ開始：中心の指す地図座標をアンカーとして固定
+    function startPinch() {
+      const [p1, p2] = pointersArray();
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+      const mid = clientToSvgUnit((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+      pinch = {
+        startDist: dist,
+        startScale: state.scale,
+        anchorCx: (mid.x - state.tx) / state.scale,
+        anchorCy: (mid.y - state.ty) / state.scale,
+      };
+      dragging = false;
     }
 
     svgEl.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.booth-node') || e.target.closest('.facility-node')) return;
-      dragging = true;
-      const pt = clientToSvgUnit(e.clientX, e.clientY);
-      dragOrigin = { x: pt.x, y: pt.y, tx: state.tx, ty: state.ty };
       svgEl.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size >= 2) {
+        startPinch();
+      } else {
+        beginDragFromPoint(e.clientX, e.clientY);
+      }
     });
 
     svgEl.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const pt = clientToSvgUnit(e.clientX, e.clientY);
-      state.tx = dragOrigin.tx + (pt.x - dragOrigin.x);
-      state.ty = dragOrigin.ty + (pt.y - dragOrigin.y);
-      clampViewport();
-      applyViewportTransform(false);
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      // ピンチズーム（2本指）：指間距離で拡大率、中心のアンカー地図座標を指の中点に固定
+      if (pinch && activePointers.size >= 2) {
+        const [p1, p2] = pointersArray();
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+        const mid = clientToSvgUnit((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+        state.scale = pinch.startScale * (dist / pinch.startDist);
+        state.scale = Math.min(4.2, Math.max(0.85, state.scale));
+        state.tx = mid.x - pinch.anchorCx * state.scale;
+        state.ty = mid.y - pinch.anchorCy * state.scale;
+        clampViewport();
+        applyViewportTransform(false);
+        return;
+      }
+
+      if (dragging) {
+        const pt = clientToSvgUnit(e.clientX, e.clientY);
+        state.tx = dragOrigin.tx + (pt.x - dragOrigin.x);
+        state.ty = dragOrigin.ty + (pt.y - dragOrigin.y);
+        clampViewport();
+        applyViewportTransform(false);
+      }
     });
 
-    svgEl.addEventListener('pointerup', () => { dragging = false; });
-    svgEl.addEventListener('pointercancel', () => { dragging = false; });
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinch = null;
+      if (activePointers.size === 1) {
+        // 残り1本で通常ドラッグへ復帰（位置ジャンプ防止に原点を取り直す）
+        const [p] = pointersArray();
+        beginDragFromPoint(p.x, p.y);
+      } else if (activePointers.size === 0) {
+        dragging = false;
+      }
+    }
+
+    svgEl.addEventListener('pointerup', endPointer);
+    svgEl.addEventListener('pointercancel', endPointer);
 
     svgEl.addEventListener('wheel', (e) => {
       e.preventDefault();
