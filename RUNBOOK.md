@@ -28,9 +28,12 @@ HPから収集・不足はAIが補完：
 ### C. 制作者が決める／用意する（HPに無い）
 - **公開URL（独自ドメイン）** → `index.html` canonical/OGP、`wrangler.toml` `[[routes]]`
 - **GA4 測定ID**（G-XXXX）→ `index.html` gtag（2箇所）
-- **作者情報**（Instagram投稿URL/アカウント）→ ヘッダー `work_by` / フッター `#shareLink` / 免責
 - **非公式/公認の別** → `index.html`（非公式なら明記必須）
 - **ロゴ画像**（透過PNG）→ favicon一式（[scripts/gen-ogp.md](./scripts/gen-ogp.md)）
+
+### 共通の既定（毎回集めなくてよい・今回のものを流用）
+- **作者情報は常に `@rsk_jp`（今回と同じ）を流用**。ヘッダー `work_by` / フッター `#shareLink` / 免責。
+  - 共有ボタン（`#shareLink`）の飛び先は、新イベントの**告知投稿があればその投稿URLに差し替え**、無ければ**据え置き可**。
 
 ### D. アイコン・マーク（凡例・施設・フードエリア）
 - `legend`（凡例）/ `facilities`（施設・エリア）/ `foodTrucks`（キッチンカー）について、
