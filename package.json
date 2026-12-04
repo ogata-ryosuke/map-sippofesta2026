@@ -1,0 +1,10 @@
+{
+  "name": "map-sippofesta2026",
+  "version": "1.0.0",
+  "description": "Sippo Festa. 2026 会場マップ（静的サイト / Cloudflare Pages）",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve public",
+    "deploy": "npx wrangler pages deploy public"
+  }
+}
