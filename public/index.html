@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sippo Festa. 2026 会場マップ</title>
+  <title>Sippo Festa. 2026 会場マップ（非公式ファンマップ）</title>
+  <meta name="description" content="Sippo Festa. 2026 の会場マップ・出店ブース検索（非公式ファン制作）。運営・主催とは無関係の非公認マップです。制作: Instagram @rsk_jp" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,6 +164,13 @@
       <!-- 左上タイトル＆凡例バッジ -->
       <div class="absolute top-2 left-2 z-20 flex flex-wrap items-center gap-1.5 bg-white/92 backdrop-blur-sm px-2.5 py-1.5 rounded-xl shadow-sm border border-stone-300">
         <span class="text-sm font-extrabold text-stone-800">Sippo Festa. 2026 会場 MAP</span>
+        <span class="inline-flex items-center text-[10px] font-bold text-stone-600 bg-stone-100 border border-stone-300 px-1.5 py-0.5 rounded" title="非公式のファン制作マップです">非公式</span>
+        <a href="https://www.instagram.com/rsk_jp/" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1 text-[10px] font-bold text-pink-700 hover:text-pink-800 bg-pink-50 hover:bg-pink-100 px-1.5 py-0.5 rounded transition"
+           aria-label="作者の Instagram @rsk_jp を新しいタブで開く">
+          <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.8.25 2.2.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.4.36 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.8-.42 2.2-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.4.17-1 .36-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.8-.25-2.2-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.17-.4-.36-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.8.42-2.2.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.4-.17 1-.36 2.2-.42C8.4 2.2 8.8 2.2 12 2.2Zm0 1.8c-3.1 0-3.5 0-4.7.07-.9.04-1.4.2-1.7.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.12.3-.28.8-.32 1.7C3.8 8.5 3.8 8.9 3.8 12s0 3.5.07 4.7c.04.9.2 1.4.32 1.7.17.43.37.74.69 1.06.32.32.63.52 1.06.69.3.12.8.28 1.7.32 1.2.07 1.6.07 4.7.07s3.5 0 4.7-.07c.9-.04 1.4-.2 1.7-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.12-.3.28-.8.32-1.7.07-1.2.07-1.6.07-4.7s0-3.5-.07-4.7c-.04-.9-.2-1.4-.32-1.7a2.9 2.9 0 0 0-.69-1.06 2.9 2.9 0 0 0-1.06-.69c-.3-.12-.8-.28-1.7-.32C15.5 4 15.1 4 12 4Zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Zm5.1-.2a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0Z"/></svg>
+          @rsk_jp
+        </a>
         <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-pink-700 bg-pink-50 px-1.5 py-0.5 rounded">💗 ちょっと待っててルーム</span>
         <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">💧 わんちゃん水飲み場</span>
       </div>
@@ -490,6 +498,30 @@
       <div id="storeList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1.5">
         <!-- JSで動的生成 -->
       </div>
+
+      <!-- 非公式・免責フッター -->
+      <footer class="shrink-0 border-t border-stone-200 bg-stone-50 px-3 py-2 text-[10px] leading-relaxed text-stone-500">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1">
+            <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 font-bold">非公式ファンマップ</span>
+          </span>
+          <a href="https://www.instagram.com/rsk_jp/" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1 font-bold text-pink-600 hover:text-pink-700 transition"
+             aria-label="作者の Instagram @rsk_jp を新しいタブで開く">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 1.8.25 2.2.42.56.22.96.48 1.38.9.42.42.68.82.9 1.38.17.4.36 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 1.8-.42 2.2-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.4.17-1 .36-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-1.8-.25-2.2-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.17-.4-.36-1-.42-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-1.8.42-2.2.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.4-.17 1-.36 2.2-.42C8.4 2.2 8.8 2.2 12 2.2Zm0 1.8c-3.1 0-3.5 0-4.7.07-.9.04-1.4.2-1.7.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.12.3-.28.8-.32 1.7C3.8 8.5 3.8 8.9 3.8 12s0 3.5.07 4.7c.04.9.2 1.4.32 1.7.17.43.37.74.69 1.06.32.32.63.52 1.06.69.3.12.8.28 1.7.32 1.2.07 1.6.07 4.7.07s3.5 0 4.7-.07c.9-.04 1.4-.2 1.7-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.12-.3.28-.8.32-1.7.07-1.2.07-1.6.07-4.7s0-3.5-.07-4.7c-.04-.9-.2-1.4-.32-1.7a2.9 2.9 0 0 0-.69-1.06 2.9 2.9 0 0 0-1.06-.69c-.3-.12-.8-.28-1.7-.32C15.5 4 15.1 4 12 4Zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Zm5.1-.2a1.15 1.15 0 1 1-2.3 0 1.15 1.15 0 0 1 2.3 0Z"/></svg>
+            制作: @rsk_jp
+          </a>
+        </div>
+        <details class="mt-1">
+          <summary class="cursor-pointer font-bold hover:text-stone-700">このマップについて / 免責事項</summary>
+          <div class="mt-1.5 space-y-1">
+            <p>本サイトは有志による<strong class="text-stone-600">非公式のファン制作マップ</strong>です。「Sippo Festa.」の運営・主催とは一切関係がなく、公認も受けていません。</p>
+            <p>最新かつ正確な情報は、必ず<strong class="text-stone-600">公式の発表</strong>をご確認ください。公式ロゴ・公式写真は使用していません。</p>
+            <p>情報出典: 公式会場マップ（SF26wmap.pdf）／確認日: 2026-12-04</p>
+            <p>「Sippo Festa.」とそのイベントへの敬意を込めて制作しています。制作: <a href="https://www.instagram.com/rsk_jp/" target="_blank" rel="noopener noreferrer" class="font-bold text-pink-600 hover:text-pink-700 underline">Instagram @rsk_jp</a></p>
+          </div>
+        </details>
+      </footer>
     </section>
   </div>
 
