@@ -31,11 +31,13 @@ cd map-<event> && git init && git add -A && git commit -m "chore: scaffold from 
 - 会場SVGのブース配置に合わせて `registerLine(ids, startX, startY, stepX, stepY, w, h, fill, stroke, angle)` で列ごとに座標を定義 → `boothSpecs` を生成。
 - （発展）SVGのブース矩形に `data-booth` を持たせ、エンジンの `getBBox()` で自動取得する方式に切り替えると手打ち不要。
 
-## 5. カテゴリ・凡例・施設
-- `event.config.js` の `categories` を商材に合わせて調整（food/goods/care/service など）。
-- `event.config.js` の `storageKey` をイベント固有の値に（お気に入りが他イベントと混ざらないよう）。
-- 凡例は **`index.html` の `<svg>` 内 `<g id="legendBadge">`** を編集（記号/色/ラベル）。不要なら中身を空に。
-- 特設エリアがあれば `event.config.js` の `facilities` に `{id,title,category,note,cx,cy}`。
+## 5. カテゴリ・凡例・UI文言・施設（すべて event.config.js）
+- `categories` を商材に合わせて調整（food/goods/care/service など）。
+- `storageKey` をイベント固有の値に（お気に入りが他イベントと混ざらないよう）。
+- `ui.mapTitle` / `ui.searchPlaceholder` を差し替え（マップ見出し・検索の例文）。
+- `legend` を会場の記号に合わせて（`{symbol:'heart'|'drop'|'dot', color, labelColor, label}`）。不要なら `[]`。
+  - `index.html` 側は空コンテナ `<g id="legendBadge">` のみ（中身は engine が描画）。
+- 特設エリアがあれば `facilities` に `{id,title,category,note,cx,cy}`（SVG側に `data-facility="id"` のノード）。
 
 ## 6. ブランド / メタ / 計測を設定（すべて index.html）
 OGP/GA/タイトルは静的HTML必須のため **`index.html`** 側で設定：

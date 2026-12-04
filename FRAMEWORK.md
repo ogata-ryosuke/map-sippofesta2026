@@ -9,9 +9,9 @@ Cloudflare（Workers + Static Assets）で push-to-deploy、ビルド工程な�
 | --- | --- | --- | --- |
 | エンジン（共通ロジック） | `public/engine.js` | パン/ズーム/ピンチ・キーボード追従・スクロール折りたたみ・検索・リスト描画・お気に入り（★パルス）・ハイライト・共有・GA4 `track()`・凡例描画 | 触らない |
 | エンジン（共通スタイル） | `public/engine.css` | レイアウト・ブース/施設スタイル・アニメーション・空きブース表現 | 触らない |
-| イベント設定（データ） | `public/event.config.js` | `window.EVENT = { storageKey, categories, stores, facilities, boothSpecs }` | 毎回ここ |
-| 会場マップ＋凡例 | `public/index.html` 内の `<svg id="venueSvg">` | AI生成の会場SVG。`#boothsLayer` 等の空レイヤー＋凡例 `<g id="legendBadge">` を持つ | 毎回 |
-| メタ/OGP/GA/作者/共有 | `public/index.html` の `<head>` と本文＋ `ogp.png` / favicon | タイトル・description・OGP・GA4・作者/共有リンク・出典/確認日。**静的HTMLに必要**（クローラはJS実行しない） | 毎回 |
+| イベント設定（データ＋固有文言） | `public/event.config.js` | `window.EVENT = { storageKey, categories, stores, facilities, boothSpecs, ui, legend }`。**しっぽフェスタ固有の動的文言（マップ見出し・検索例・凡例ラベル）もここに退避** | 毎回ここ |
+| 会場マップ | `public/index.html` 内の `<svg id="venueSvg">` | AI生成の会場SVG。`#boothsLayer`/`#foodTrucksLayer`/`#highlightLayer` の空レイヤー、外周黒枠、空の凡例コンテナ `#legendBadge`（中身は engine が `legend` から描画）を持つ。→ [prompts/svg-from-map.md](./prompts/svg-from-map.md) の **SVG契約** | 毎回 |
+| メタ/OGP/GA/作者/共有 | `public/index.html` の `<head>`（`EVENT-SPECIFIC` マーカー）と本文＋ `ogp.png` / favicon | タイトル・description・OGP・GA4・作者/共有リンク・出典/確認日。**静的HTMLに必要**（クローラはJS実行しない） | 毎回 |
 | デプロイ設定 | `wrangler.toml` / `_headers` / `.node-version` | Cloudflare配信・セキュリティヘッダ・Node固定 | ほぼ固定 |
 
 ### イベントごとに触るのは実質2つ
@@ -47,10 +47,15 @@ window.EVENT = {
   // ブース矩形の座標（番号 → {x,y,w,h,fill,stroke,angle}）
   // IIFE内の registerLine() ヘルパーで列ごとに生成（booths-from-list プロンプト参照）
   boothSpecs: { /* 1..N */ },
+  // 動的UIの固有文言（engine が描画時に適用。ベタ書き禁止でここへ）
+  ui: { mapTitle: 'Sippo Festa. 2026 会場 MAP', searchPlaceholder: '番号・店名・キーワードで検索（例: …）' },
+  // 凡例（symbol: 'heart' | 'drop' | 'dot'）。不要なら []
+  legend: [ { symbol:'heart', color:'#F472B6', labelColor:'#BE185D', label:'ちょっと待っててルーム' } ],
 };
 ```
 
-凡例・meta・作者/共有リンクは `index.html`（`<head>` と `<svg>` 内 `#legendBadge`、フッター）にある。
+- ブース総数 N は `engine.js` が `stores`/`boothSpecs` の最大番号から自動導出（ハードコードしない）。
+- meta・OGP・GA4・作者/共有リンク・出典/確認日は、SNSクローラ対策で **`index.html` に静的**（`EVENT-SPECIFIC` マーカーで集約）。
 
 ## 既知の設計メモ / 今後の改善余地
 - **会場SVGとboothSpecsの二重管理**：現状は base SVG（地形）＋ `boothSpecs`（座標）が別。

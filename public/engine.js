@@ -5,21 +5,20 @@
     const FACILITIES = EVENT.facilities;
     const BOOTH_SPECS = EVENT.boothSpecs;
     const FAVORITES_KEY = EVENT.storageKey;
+    const UI = EVENT.ui || {};
+    const LEGEND = EVENT.legend || [];
 
-    /**
-     * =========================================================================
-     * 1. カテゴリ定義＆全132ブース＋特設エリアマスターデータ
-     * =========================================================================
-     */
-    
+    // ブース総数は設定（stores / boothSpecs）の最大番号から導出（イベント非依存）
+    const BOOTH_COUNT = Math.max(
+      0,
+      ...Object.keys(RAW_STORE_INFO || {}).map(Number),
+      ...Object.keys(BOOTH_SPECS || {}).map(Number)
+    );
 
-    // PDF（SF26wmap.pdf）テキストから抽出した店舗情報（1〜132番）
-    
-
-    // 全132ブース配列を生成（url は空文字なら Google検索へ誘導）
-    const STORES = Array.from({ length: 132 }, (_, idx) => {
+    // 全ブース配列を生成（url は空文字なら Google検索へ誘導）
+    const STORES = Array.from({ length: BOOTH_COUNT }, (_, idx) => {
       const num = idx + 1;
-      const info = RAW_STORE_INFO[num] || { name: `ブース ${num}`, category: 'goods', note: 'Sippo Festa 2026 出店ブース' };
+      const info = RAW_STORE_INFO[num] || { name: `ブース ${num}`, category: 'goods', note: '出店ブース' };
       return {
         id: String(num),
         num,
@@ -783,8 +782,59 @@
       apply();
     })();
 
+    // 凡例シンボル（heart/drop は既存マップと同じ図形を正規化して流用。dot は汎用）
+    function legendSymbol(type, color, cx, cy) {
+      const NS = 'http://www.w3.org/2000/svg';
+      if (type === 'heart') {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', 'M 96 86 C 96 82, 90 80, 88 84 C 86 80, 80 82, 80 86 C 80 91, 88 96, 88 96 C 88 96, 96 91, 96 86 Z');
+        p.setAttribute('fill', color);
+        p.setAttribute('transform', `translate(${cx - 88}, ${cy - 88})`);
+        return p;
+      }
+      if (type === 'drop') {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', 'M 224 794 C 224 794, 220.5 799, 220.5 801.5 C 220.5 803.5, 222 805, 224 805 C 226 805, 227.5 803.5, 227.5 801.5 C 227.5 799, 224 794, 224 794 Z');
+        p.setAttribute('fill', color);
+        p.setAttribute('transform', `translate(${cx - 7}, ${cy - 11}) scale(2) translate(-220.5, -794)`);
+        return p;
+      }
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', '7'); c.setAttribute('fill', color);
+      return c;
+    }
+
+    // 凡例を EVENT.legend から描画（#legendBadge の中身を生成）
+    function renderLegend() {
+      const el = document.getElementById('legendBadge');
+      if (!el) return;
+      el.innerHTML = '';
+      if (!LEGEND.length) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const rowH = 22, boxW = 190, boxH = 14 + LEGEND.length * rowH;
+      const rect = document.createElementNS(NS, 'rect');
+      Object.entries({ x: 0, y: 0, width: boxW, height: boxH, rx: 10, fill: '#FFFFFF', 'fill-opacity': '0.93', stroke: '#D6D0C4', 'stroke-width': '1.6' })
+        .forEach(([k, v]) => rect.setAttribute(k, v));
+      el.appendChild(rect);
+      LEGEND.forEach((item, i) => {
+        const cy = 21 + i * rowH;
+        el.appendChild(legendSymbol(item.symbol, item.color, 20, cy));
+        const t = document.createElementNS(NS, 'text');
+        t.setAttribute('x', 36); t.setAttribute('y', 27 + i * rowH);
+        t.setAttribute('font-size', '13.5'); t.setAttribute('font-weight', '700');
+        t.setAttribute('fill', item.labelColor || '#57534e');
+        t.textContent = item.label;
+        el.appendChild(t);
+      });
+    }
+
+    // 固有UI文言を適用（event.config.js の ui から）
+    if (UI.mapTitle) { const mt = document.getElementById('mapTitle'); if (mt) mt.textContent = UI.mapTitle; }
+    if (UI.searchPlaceholder) searchInput.setAttribute('placeholder', UI.searchPlaceholder);
+
     // 初期化実行
     renderFoodTrucks();
     renderBooths();
     renderStoreList();
+    renderLegend();
   

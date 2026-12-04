@@ -320,11 +320,25 @@
 
   const FAVORITES_KEY = 'sippo_festa_2026_fav_v2';
 
+  // 動的UIの固有文言（engine.js が描画時に適用。ベタ書きをここへ退避）
+  const UI = {
+    mapTitle: 'Sippo Festa. 2026 会場 MAP',          // マップ左上の見出し
+    searchPlaceholder: '番号・店名・キーワードで検索（例: 15, AIRBUGGY, おやつ）',
+  };
+
+  // 凡例（SVG内に描画）。symbol: 'heart' | 'drop' | 'dot'。不要なら []。
+  const LEGEND = [
+    { symbol: 'heart', color: '#F472B6', labelColor: '#BE185D', label: 'ちょっと待っててルーム' },
+    { symbol: 'drop',  color: '#63B8E8', labelColor: '#0369A1', label: 'わんちゃんの水飲み場' },
+  ];
+
   window.EVENT = {
     storageKey: FAVORITES_KEY,
     categories: CATEGORIES,
     stores: RAW_STORE_INFO,
     facilities: FACILITIES,
     boothSpecs: BOOTH_SPECS,
+    ui: UI,
+    legend: LEGEND,
   };
 })();
