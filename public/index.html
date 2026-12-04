@@ -111,6 +111,20 @@
       }
     }
 
+    /* スマホのみ：リストをスクロールするとマップを畳んでスクロール領域を広げる */
+    @media (max-width: 959px) {
+      .map-pane,
+      .list-pane {
+        transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .app-shell.map-collapsed .map-pane {
+        height: 26%;
+      }
+      .app-shell.map-collapsed .list-pane {
+        height: 74%;
+      }
+    }
+
     /* SVG インタラクティブ要素 */
     .booth-node {
       cursor: pointer;
@@ -1534,6 +1548,38 @@
         renderStoreList();
       });
     });
+
+    // スマホ：リストを下スクロールするとマップを畳み、先頭付近に戻すと元に戻す（スクロール領域を広く）
+    (function setupCollapseOnScroll() {
+      const shell = document.querySelector('.app-shell');
+      const mqMobile = window.matchMedia('(max-width: 959px)');
+      const COLLAPSE_AT = 48; // これ以上スクロールしたら畳む
+      const EXPAND_AT = 12;   // これ以下まで戻したら戻す（ヒステリシスでちらつき防止）
+      let collapsed = false;
+      let ticking = false;
+
+      function update() {
+        ticking = false;
+        const top = storeListEl.scrollTop;
+        if (!collapsed && top > COLLAPSE_AT) {
+          collapsed = true;
+          shell.classList.add('map-collapsed');
+        } else if (collapsed && top < EXPAND_AT) {
+          collapsed = false;
+          shell.classList.remove('map-collapsed');
+        }
+      }
+
+      storeListEl.addEventListener('scroll', () => {
+        if (!mqMobile.matches) return;
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      }, { passive: true });
+
+      // デスクトップ（左右分割）に切り替わったら折りたたみを解除
+      mqMobile.addEventListener('change', (e) => {
+        if (!e.matches) { collapsed = false; shell.classList.remove('map-collapsed'); }
+      });
+    })();
 
     // 初期化実行
     buildAllBoothSpecs();
