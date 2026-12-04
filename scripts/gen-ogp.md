@@ -27,10 +27,49 @@
    ```
 4. OG画像は 1MB 未満推奨（LINE等）。一時ファイル（`__*.html`）は必ず削除。
 
+## ロゴ＝季節の肉球（既定方針）
+
+非公式のため独自マークを使う。**肉球をベースに、季節で色（＋小物）を変える**＝シリーズ感＋季節感。
+再利用できる肉球SVG（`fill` を季節色に差し替えるだけ）:
+
+```svg
+<!-- paw.svg : {COLOR} を季節色に置換して使う（width/height必須＝Chromeで512pxに描画される） -->
+<svg width="512" height="512" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <g fill="{COLOR}">
+    <path d="M50 58 C 36 58 26 68 26 79 C 26 90 37 94 50 94 C 63 94 74 90 74 79 C 74 68 64 58 50 58 Z"/>
+    <ellipse cx="30" cy="44" rx="9" ry="12"/>
+    <ellipse cx="44" cy="34" rx="9" ry="13"/>
+    <ellipse cx="58" cy="34" rx="9" ry="13"/>
+    <ellipse cx="72" cy="44" rx="9" ry="12"/>
+  </g>
+</svg>
+```
+
+季節カラー（`theme-color` / OGPアクセントにも流用）:
+
+| 季節 | メイン色 | 小物（任意） |
+| --- | --- | --- |
+| 春 | `#EC86A6`（桜ピンク） | 花びら |
+| 夏 | `#3FB6C9`（水色） | しずく |
+| 秋 | `#D2742B`（紅葉オレンジ） | 落ち葉 |
+| 冬 | `#B5703C`（ブラウン＝今回） | 雪 |
+
+生成手順：
+```bash
+SEASON_COLOR="#B5703C"   # 季節に応じて
+sed "s/{COLOR}/$SEASON_COLOR/" paw.svg > /tmp/paw-colored.svg
+# SVG→PNG（magickにrsvg/inkscape delegateが無ければ Chrome headless で変換）
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+"$CHROME" --headless --disable-gpu --window-size=512,512 --default-background-color=00000000 \
+  --screenshot=/tmp/logo.png "file:///tmp/paw-colored.svg"
+# 以降は下記「favicon一式」に /tmp/logo.png を SRC として渡す
+```
+`index.html` の `theme-color` もその季節色に合わせる。
+
 ## favicon（ロゴPNGから一式）
 
 ```bash
-SRC=/path/to/logo.png   # 透過PNG推奨
+SRC=/tmp/logo.png       # 季節の肉球PNG（透過）。または任意の透過ロゴ
 # 余白付き正方形マスター
 magick "$SRC" -trim +repage -resize 440x440 -background none -gravity center -extent 512x512 /tmp/m512.png
 magick /tmp/m512.png -resize 32x32  public/favicon-32x32.png

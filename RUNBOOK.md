@@ -26,9 +26,11 @@ HPから収集・不足はAIが補完：
 - **出店店舗一覧**（店名＋ブースNo.）→ `event.config.js` `stores`（空き番号も）
 
 ### C. 制作者が決める／用意する（HPに無い）
-- **公開URL（独自ドメイン）** → `index.html` canonical/OGP、`wrangler.toml` `[[routes]]`
-- **GA4 測定ID**（G-XXXX）→ `index.html` gtag（2箇所）
-- **ロゴ画像**（透過PNG）→ favicon一式（[scripts/gen-ogp.md](./scripts/gen-ogp.md)）
+- **公開URL（独自ドメイン）** → 都度指定。イベントは年・季節ごとに開催されるため、
+  **`[フェス名][年号][季節]` 形式のサブドメイン**（例：`sippofesta2026w`＝2026冬）を `variantcode.co.jp` 配下に。
+  → `index.html` canonical/OGP、`wrangler.toml` `name`・`[[routes]] custom_domain`。
+- **GA4 測定ID**（G-XXXX）→ **ドメイン決定後に手動で**GA4のプロパティ/ウェブストリームを作成して取得 → `index.html` gtag（2箇所）。
+- **ロゴ画像 → 都度生成**（透過PNG）→ favicon一式（[scripts/gen-ogp.md](./scripts/gen-ogp.md)）。生成方針は gen-ogp.md 参照。
 
 ### 共通の既定（毎回集めなくてよい・今回のものを流用）
 - **非公式/公認：既定は「非公式」**。タイトル・ヘッダーバッジ・フッター免責の非公式表記はそのまま維持。公認を得た場合のみ表記を変更。
