@@ -40,6 +40,22 @@
     // 出店中ブース数（空きを除く）
     const OCCUPIED_COUNT = STORES.filter(s => !s.vacant).length;
 
+    // 施設・特設エリアも「店舗と同じ扱い」で一覧（検索・カテゴリ絞り込み・タップ）対象にする。
+    // 一覧上のカテゴリは facility.cat（無ければ 'area'）。説明文（元の category/note）は note に集約。
+    const FACILITY_ITEMS = Object.values(FACILITIES || {}).map(f => ({
+      id: f.id,
+      name: f.title,
+      category: f.cat || 'area',
+      note: [f.category, f.note].filter(Boolean).join(' / '),
+      isFacility: true,
+      vacant: false,
+      url: ''
+    }));
+
+    // 一覧の全要素（店舗＋施設）。表示総数は空きブースを除く。
+    const LISTABLE = STORES.concat(FACILITY_ITEMS);
+    const LIST_TOTAL = OCCUPIED_COUNT + FACILITY_ITEMS.length;
+
     // マップ上でクリック可能な特設エリア・施設情報
     
 
@@ -634,22 +650,22 @@
      */
     function renderStoreList() {
       const q = state.searchQuery.trim().toLowerCase();
-      const filtered = STORES.filter(store => {
-        if (store.vacant) return false; // 空きブースはリストに出さない
+      const filtered = LISTABLE.filter(item => {
+        if (item.vacant) return false; // 空きブースはリストに出さない
         if (state.activeCategory === 'favorite') {
-          if (!favorites.has(store.id)) return false;
+          if (item.isFacility || !favorites.has(item.id)) return false; // 施設はお気に入り対象外
         } else if (state.activeCategory !== 'all') {
-          if (store.category !== state.activeCategory) return false;
+          if (item.category !== state.activeCategory) return false;
         }
         if (!q) return true;
         return (
-          store.id.toLowerCase().includes(q) ||
-          store.name.toLowerCase().includes(q) ||
-          store.note.toLowerCase().includes(q)
+          item.id.toLowerCase().includes(q) ||
+          item.name.toLowerCase().includes(q) ||
+          (item.note || '').toLowerCase().includes(q)
         );
       });
 
-      resultCountEl.textContent = `${filtered.length} 件 / 全 ${OCCUPIED_COUNT} 店舗`;
+      resultCountEl.textContent = `${filtered.length} 件 / 全 ${LIST_TOTAL} 件`;
 
       if (filtered.length === 0) {
         storeListEl.innerHTML = `
@@ -662,61 +678,81 @@
       }
 
       const frag = document.createDocumentFragment();
-      filtered.forEach(store => {
-        const cat = CATEGORIES[store.category] || CATEGORIES.goods;
-        const spec = BOOTH_SPECS[store.id] || { fill: '#F3F4F6', stroke: '#9CA3AF' };
-        const isFav = favorites.has(store.id);
-        const isSel = state.selectedBoothId === store.id;
+      filtered.forEach(item => {
+        const cat = CATEGORIES[item.category] || CATEGORIES.goods;
+        const isSel = item.isFacility ? (state.selectedFacilityId === item.id) : (state.selectedBoothId === item.id);
 
         const row = document.createElement('div');
-        row.setAttribute('data-row-id', store.id);
+        row.setAttribute('data-row-id', item.id);
         row.className = `store-row flex items-center justify-between gap-2 p-2 rounded-xl border border-stone-200 cursor-pointer transition hover:border-orange-400 ${
           isSel ? 'ring-2 ring-orange-500 bg-orange-50' : 'bg-white'
         }`;
 
-        row.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0 flex-1">
-            <span class="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-xs font-extrabold border"
-                  style="background:${spec.fill}; border-color:${spec.stroke}; color:#1F2937;">
-              ${store.id}
-            </span>
-            <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-bold text-stone-800 truncate">${store.name}</div>
-              <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${cat.badge}">${cat.label}</span>
-                <span class="text-[10px] text-stone-400 truncate">${store.note}</span>
+        if (item.isFacility) {
+          // 施設・エリア行：番号の代わりに絵文字、HP/お気に入りは無し、タップで selectFacility
+          const emoji = (String(cat.label).match(/^\S+/) || ['📍'])[0];
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-base border bg-emerald-50 border-emerald-200">${emoji}</span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-stone-800 truncate">${item.name}</div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${cat.badge}">${cat.label}</span>
+                  <span class="text-[10px] text-stone-400 truncate">${item.note}</span>
+                </div>
               </div>
             </div>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <a href="${getStoreUrl(store)}" target="_blank" rel="noopener noreferrer"
-               class="hp-btn px-2 py-1 rounded-lg bg-stone-100 hover:bg-orange-100 text-stone-700 hover:text-orange-700 text-[11px] font-bold transition">
-              ${store.url ? 'HP ↗' : 'HP検索 ↗'}
-            </a>
-            <button class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-sm transition ${
-              isFav ? 'bg-amber-100 text-amber-500' : 'bg-stone-50 text-stone-300 hover:text-amber-400'
-            }" aria-label="お気に入り切替">
-              ${isFav ? '★' : '☆'}
-            </button>
-          </div>
-        `;
-
-        row.addEventListener('click', (e) => {
-          if (e.target.closest('.hp-btn')) {
-            track('click_shop_link', { booth_id: store.id, booth_name: store.name, source: 'list' });
-            return;
-          }
-          if (e.target.closest('.fav-btn')) {
-            e.stopPropagation();
-            toggleFavorite(store.id);
-            return;
-          }
-          // 結果を選んだらキーボードを閉じる
-          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-          // 次はマップを見たいので、畳んでいたマップを元サイズに戻す
-          expandMapView();
-          selectBooth(store.id, { scrollList: false, focusMap: true, source: 'list' });
-        });
+            <span class="shrink-0 text-[11px] font-bold text-emerald-700">エリアを見る ↗</span>
+          `;
+          row.addEventListener('click', () => {
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            expandMapView();
+            selectFacility(item.id, { focusMap: true });
+          });
+        } else {
+          const spec = BOOTH_SPECS[item.id] || { fill: '#F3F4F6', stroke: '#9CA3AF' };
+          const isFav = favorites.has(item.id);
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-xs font-extrabold border"
+                    style="background:${spec.fill}; border-color:${spec.stroke}; color:#1F2937;">
+                ${item.id}
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-stone-800 truncate">${item.name}</div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${cat.badge}">${cat.label}</span>
+                  <span class="text-[10px] text-stone-400 truncate">${item.note}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <a href="${getStoreUrl(item)}" target="_blank" rel="noopener noreferrer"
+                 class="hp-btn px-2 py-1 rounded-lg bg-stone-100 hover:bg-orange-100 text-stone-700 hover:text-orange-700 text-[11px] font-bold transition">
+                ${item.url ? 'HP ↗' : 'HP検索 ↗'}
+              </a>
+              <button class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-sm transition ${
+                isFav ? 'bg-amber-100 text-amber-500' : 'bg-stone-50 text-stone-300 hover:text-amber-400'
+              }" aria-label="お気に入り切替">
+                ${isFav ? '★' : '☆'}
+              </button>
+            </div>
+          `;
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.hp-btn')) {
+              track('click_shop_link', { booth_id: item.id, booth_name: item.name, source: 'list' });
+              return;
+            }
+            if (e.target.closest('.fav-btn')) {
+              e.stopPropagation();
+              toggleFavorite(item.id);
+              return;
+            }
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            expandMapView();
+            selectBooth(item.id, { scrollList: false, focusMap: true, source: 'list' });
+          });
+        }
 
         frag.appendChild(row);
       });

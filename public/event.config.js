@@ -5,7 +5,8 @@
       food:    { label: 'フード・おやつ',   badge: 'bg-orange-100 text-orange-800' },
       goods:   { label: 'ウェアー・グッズ', badge: 'bg-rose-100 text-rose-800' },
       care:    { label: 'ケア・マッサージ', badge: 'bg-sky-100 text-sky-800' },
-      service: { label: '体験・その他',     badge: 'bg-purple-100 text-purple-800' }
+      service: { label: '体験・その他',     badge: 'bg-purple-100 text-purple-800' },
+      area:    { label: '🎪 会場エリア',    badge: 'bg-emerald-100 text-emerald-800' }  // 施設・特設エリア（店舗ではないが一覧対象）
     };
 
   const RAW_STORE_INFO = {

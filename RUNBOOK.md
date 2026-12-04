@@ -7,27 +7,35 @@
 
 ## 入力情報（新イベントで事前に集めるもの）
 
-まずこれらを揃える。◎=必須 / ○=推奨 / 任意=無くても可。
+**基本方針**：多くの情報は**イベント公式HPに載っている**ので、特殊なもの（会場マップ・出店店舗一覧）以外は
+**イベントHPのURLを1つ渡せば、AIがHPから収集**する。足りない項目はAIが補足する。
 
-| # | 入力 | 要否 | 反映先（ファイル・キー） | 備考 |
-|---|---|---|---|---|
-| 1 | **会場レイアウト図**（PDF/画像） | ◎ | `index.html` の `<svg>`（Gemini生成）＋ `event.config.js` の `boothSpecs`/`facilities` | 地形・区画・出入口・施設・ブース配置の基準 |
-| 2 | **出店社一覧**（店名＋ブースNo.） | ◎ | `event.config.js` `stores`（＋空き番号 `vacant`） | URL or コピペ。ブース総数Nもここから自動導出 |
-| 3 | **イベント名・表記** | ◎ | `ui.mapTitle` / `ui.searchPrefix`、`index.html` title/meta/OGP | 例「Sippo Festa. 2026」 |
-| 4 | **会場名・開催日** | ◎ | `index.html`（title/免責）。SVGの出入口名と一致確認 | 会場名↔門名の整合は公開前チェック |
-| 5 | **公開URL（独自ドメイン）** | ◎ | `index.html` canonical/OGP、`wrangler.toml` `[[routes]]` | 同一Cloudflareアカウントのゾーン推奨 |
-| 6 | **GA4 測定ID**（G-XXXX） | ◎ | `index.html` gtag（`gtag/js?id=` と `config` の2箇所） | 計測 |
-| 7 | **作者情報**（IG投稿URL/アカウント） | ◎ | `index.html` ヘッダー `work_by` / フッター `#shareLink` / 免責 | 共有ボタンの飛び先 |
-| 8 | **非公式/公認の別** | ◎ | `index.html` 全体（非公式表記） | 非公式なら明記必須 |
-| 9 | ロゴ画像（透過PNG） | ○ | favicon一式（[scripts/gen-ogp.md](./scripts/gen-ogp.md)） | 無ければ汎用 |
-| 10 | カテゴリ分類方針 | ○ | `event.config.js` `categories` ＋ 各storeの`category` | food/goods/care/service |
-| 11 | 出典・確認日 | ○ | `index.html` フッター免責 | 「出典: ○○／確認日: YYYY-MM-DD」 |
-| 12 | 凡例に必要な特別マーク | 任意 | `event.config.js` `legend` | 水飲み場・待機所等。無ければ `[]` |
-| 13 | 特設エリア/施設 | 任意 | `event.config.js` `facilities` ＋ SVGの `data-facility` | ステージ・イベントエリア等 |
-| 14 | キッチンカー/フードエリア | 任意 | `event.config.js` `foodTrucks`（無ければ `null`） | 本数・開始座標・間隔・角度 |
-| 15 | テーマ色 | 任意 | `engine.css` `:root` or `index.html` inline `<style>` | 省略可 |
+### A. イベントHP URL（これ1つでまとめて収集）
+HPから収集・不足はAIが補完：
+- **イベント名・表記**（例「Sippo Festa. 2026」）→ `ui.mapTitle` / `ui.searchPrefix`、`index.html` title/meta/OGP
+- **会場名・開催日** → `index.html`（title/免責）。SVGの出入口名と一致確認
+- **カテゴリ分類方針**（food/goods/care/service/area 等）→ `event.config.js` `categories`
+- **出典・確認日** → `index.html` フッター免責
 
-> 最低限 **1・2・3・5・6・7（＋4・8は表記の正確性のため必須級）** があれば公開できる。
+### 配色の方針（重要）
+- **マップ/アプリの配色**（`categories` のカテゴリ色・`engine.css` のUIテーマ）は、**今回の配色を次回もベースとして流用してよい**。HPから無理に取らなくてよい（統一感・可読性のため既定を踏襲）。
+- **OGP画像・宣伝画像だけ**は、**イベントHPの雰囲気（配色・トーン）を元に作成**する（[scripts/gen-ogp.md](./scripts/gen-ogp.md)）。会場ごとの"らしさ"は販促ビジュアルで出す。
+
+### B. 特殊データ（HPから機械抽出できない・別途用意）
+- **会場レイアウト図**（PDF/画像）→ Geminiで `<svg>` 生成＋`boothSpecs`/`facilities`
+- **出店店舗一覧**（店名＋ブースNo.）→ `event.config.js` `stores`（空き番号も）
+
+### C. 制作者が決める／用意する（HPに無い）
+- **公開URL（独自ドメイン）** → `index.html` canonical/OGP、`wrangler.toml` `[[routes]]`
+- **GA4 測定ID**（G-XXXX）→ `index.html` gtag（2箇所）
+- **作者情報**（Instagram投稿URL/アカウント）→ ヘッダー `work_by` / フッター `#shareLink` / 免責
+- **非公式/公認の別** → `index.html`（非公式なら明記必須）
+- **ロゴ画像**（透過PNG）→ favicon一式（[scripts/gen-ogp.md](./scripts/gen-ogp.md)）
+
+### D. アイコン・マーク（凡例・施設・フードエリア）
+- `legend`（凡例）/ `facilities`（施設・エリア）/ `foodTrucks`（キッチンカー）について、
+  **会場図やHPにアイコンの記載があれば流用**。無ければ**施設の意味をAIが汲み取り、基本 emoji から**アイコンを決める。
+- 施設・エリア（イベントエリア・フォトスタジオ等）は**店舗と同じく一覧に出てカテゴリ・検索の対象**になる（`facilities` に `category` キーを設定）。
 
 ---
 

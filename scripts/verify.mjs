@@ -58,6 +58,7 @@ window.addEventListener('load', () => {
       R.rows0 = rowCount();
       R.count0 = (document.getElementById('resultCount')||{}).textContent || '';
       R.booths = document.querySelectorAll('.booth-node').length;
+      R.facilityRows = Array.from(document.querySelectorAll('#storeList [data-row-id]')).filter(r => isNaN(Number(r.getAttribute('data-row-id')))).length;
       R.vacant = document.querySelectorAll('.booth-node.is-vacant').length;
       R.trucks = document.querySelectorAll('#foodTrucksLayer > g').length;
       R.legend = document.querySelectorAll('#legendBadge text').length;
@@ -155,7 +156,7 @@ try {
   ok('EVENT loaded', R.hasEVENT, R.hasEVENT);
   ok('list rows == occupied', R.rows0 > 0 && R.rows0 === occ, { rows: R.rows0, occ });
   ok('booths drawn', R.booths > 0, R.booths);
-  ok('booths >= rows (incl vacant)', R.booths >= R.rows0, { booths: R.booths, rows: R.rows0 });
+  ok('facilities in list', R.facilityRows >= 1, R.facilityRows);
   ok('vacant dimmed', R.vacant >= 0, R.vacant);
   ok('food trucks rendered', R.trucks > 0, R.trucks);
   ok('legend rendered', R.legend > 0, R.legend);
