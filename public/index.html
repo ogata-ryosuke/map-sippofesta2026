@@ -154,6 +154,14 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    /* カテゴリチップの選択状態。!important でタッチ端末の sticky hover（hover:bg-* の残留）に勝たせる */
+    .cat-chip.is-active {
+      background-color: #047857 !important; /* emerald-700 */
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 1px 4px rgba(4, 120, 87, 0.35);
+    }
   </style>
 </head>
 <body class="text-stone-800 antialiased">
@@ -484,7 +492,7 @@
         <!-- カテゴリ絞り込みチップ -->
         <div class="flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar pb-0.5">
           <button data-cat="favorite" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">★ お気に入り</button>
-          <button data-cat="all" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-700 text-white transition">すべて</button>
+          <button data-cat="all" class="cat-chip is-active shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">すべて</button>
           <button data-cat="food" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">🦴 フード・おやつ</button>
           <button data-cat="goods" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">👕 ウェアー・グッズ</button>
           <button data-cat="care" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">✨ ケア・マッサージ</button>
@@ -1480,20 +1488,7 @@
     document.querySelectorAll('.cat-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         state.activeCategory = chip.dataset.cat;
-        document.querySelectorAll('.cat-chip').forEach(c => {
-          const active = c === chip;
-          c.classList.toggle('bg-emerald-700', active);
-          c.classList.toggle('text-white', active);
-          if (!active) {
-            if (c.dataset.cat === 'favorite') {
-              c.classList.add('bg-amber-50', 'text-amber-800');
-            } else {
-              c.classList.add('bg-stone-100', 'text-stone-700');
-            }
-          } else {
-            c.classList.remove('bg-stone-100', 'text-stone-700', 'bg-amber-50', 'text-amber-800');
-          }
-        });
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.toggle('is-active', c === chip));
         renderStoreList();
       });
     });
