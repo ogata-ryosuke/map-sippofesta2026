@@ -1,0 +1,190 @@
+    :root {
+      --bg-paper: #FAF8F3;
+      --lawn-light: #DCE5BF;
+      --lawn-deep: #D2DEAA;
+      --plaza-cream: #EFE5D2;
+      --plaza-warm: #E7DAC2;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      overscroll-behavior: none;
+    }
+
+    /* スマホ：上下分割（マップ上・リスト下）/ PC：左右分割 */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      /* ソフトキーボード表示時は VisualViewport の高さに追従（JSで --app-h を更新） */
+      height: var(--app-h, 100dvh);
+      width: 100vw;
+      overflow: hidden;
+    }
+    .map-pane {
+      height: 52%;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #F5F2EA;
+      border-bottom: 2px solid #D6D0C4;
+      touch-action: none;
+      user-select: none;
+    }
+    .list-pane {
+      height: 48%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-paper);
+      overflow: hidden;
+    }
+
+    @media (min-width: 960px) {
+      .app-shell {
+        flex-direction: row;
+      }
+      .map-pane {
+        height: 100%;
+        width: 62%;
+        border-bottom: none;
+        border-right: 2px solid #D6D0C4;
+      }
+      .list-pane {
+        height: 100%;
+        width: 38%;
+      }
+    }
+
+    /* スマホのみ：リストをスクロールするとマップを畳んでスクロール領域を広げる */
+    @media (max-width: 959px) {
+      .map-pane,
+      .list-pane {
+        transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .app-shell.map-collapsed .map-pane {
+        height: 26%;
+      }
+      .app-shell.map-collapsed .list-pane {
+        height: 74%;
+      }
+    }
+
+    /* SVG インタラクティブ要素 */
+    .booth-node {
+      cursor: pointer;
+    }
+    .booth-node:hover .booth-shape {
+      filter: brightness(0.95);
+      stroke: #FF5500;
+      stroke-width: 2.2;
+    }
+    .booth-shape {
+      transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease, filter 0.18s ease;
+    }
+    .booth-node.is-selected .booth-shape {
+      fill: #FF5700 !important;
+      stroke: #7C2D12 !important;
+      stroke-width: 2.8 !important;
+      filter: url(#highlightGlow);
+    }
+    .booth-node.is-selected .booth-text {
+      fill: #FFFFFF !important;
+      font-weight: 800;
+    }
+    .booth-node.is-favorite .booth-shape {
+      stroke: #D97706;
+      stroke-width: 2;
+    }
+    /* 空きブース（出店なし）：薄く表示・操作不可 */
+    .booth-node.is-vacant {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+    .booth-node.is-vacant .booth-text {
+      fill: #9CA3AF;
+    }
+    /* お気に入りブースは選択していなくても常時パルスして目立たせる */
+    .booth-node.is-favorite:not(.is-selected) .booth-shape {
+      animation: favBoothPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes favBoothPulse {
+      0%, 100% { stroke: #D97706; stroke-width: 1.8; filter: drop-shadow(0 0 0.4px rgba(245, 158, 11, 0.55)); }
+      50%      { stroke: #FBBF24; stroke-width: 3.4; filter: drop-shadow(0 0 2.6px rgba(245, 158, 11, 0.95)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .booth-node.is-favorite:not(.is-selected) .booth-shape {
+        animation: none;
+        stroke: #F59E0B;
+        stroke-width: 2.6;
+      }
+    }
+
+    .facility-node {
+      cursor: pointer;
+    }
+    .facility-node:hover .facility-shape {
+      filter: brightness(0.97);
+      stroke: #EA580C;
+      stroke-width: 2.2;
+    }
+    .facility-node.is-selected .facility-shape {
+      stroke: #EA580C !important;
+      stroke-width: 3 !important;
+      filter: url(#highlightGlow);
+    }
+
+    /* ハイライト波紋とピンアニメーション */
+    @keyframes pulseExpand {
+      0% {
+        transform: scale(0.75);
+        opacity: 0.95;
+      }
+      100% {
+        transform: scale(2.35);
+        opacity: 0;
+      }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseExpand 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes pinBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .pin-bob {
+      animation: pinBob 1.15s ease-in-out infinite;
+    }
+
+    /* スクロールバー装飾 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #C5C0B4;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* カテゴリチップの選択状態。!important でタッチ端末の sticky hover（hover:bg-* の残留）に勝たせる */
+    .cat-chip.is-active {
+      background-color: #047857 !important; /* emerald-700 */
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 1px 4px rgba(4, 120, 87, 0.35);
+    }

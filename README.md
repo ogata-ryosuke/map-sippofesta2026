@@ -1,22 +1,29 @@
 # map-sippofesta2026
 
-Sippo Festa. 2026 会場マップ。Tailwind（CDN）+ Google Fonts で動く単一ページの静的サイトです。ビルド工程はありません。
+Sippo Festa. 2026 会場マップ。Tailwind（CDN）+ Google Fonts で動く静的サイトです。ビルド工程はありません。
+**他イベントでも使い回せるよう、エンジン（共通ロジック）とイベント設定（データ）を分離**しています（→ [FRAMEWORK.md](./FRAMEWORK.md) / [RUNBOOK.md](./RUNBOOK.md)）。
 
 ## ディレクトリ構成
 
 ```
 .
-├── public/                 # 公開ディレクトリ（Cloudflare Pages の配信ルート）
-│   ├── index.html          # 会場マップ本体
-│   └── _headers            # セキュリティ / キャッシュヘッダー
+├── public/                 # 公開ディレクトリ（Cloudflare の配信ルート）
+│   ├── index.html          # シェル：<head>メタ/OGP/GA ＋ 会場SVG ＋ UI骨格
+│   ├── engine.js           # 共通ロジック（操作・検索・リスト・共有・GA4）※触らない
+│   ├── engine.css          # 共通スタイル ※触らない
+│   ├── event.config.js     # ★イベント固有データ（店舗/カテゴリ/施設/ブース座標）
+│   ├── ogp.png             # OGP画像
+│   ├── _headers            # セキュリティヘッダー
+│   └── favicon*            # ファビコン一式
 ├── misc/                   # 元HTML（解析用。削除しない）
-│   └── sippo_festa_2026_map.html
-├── wrangler.toml           # Cloudflare Pages 設定
-├── package.json
+├── prompts/                # AI生成の定型文（SVG生成・ブースデータ化）
+├── scripts/                # OGP/favicon 生成手順
+├── FRAMEWORK.md / RUNBOOK.md / SHARE_LINKS.md
+├── wrangler.toml / .node-version / package.json
 └── README.md
 ```
 
-`public/index.html` が公開対象です。`misc/sippo_festa_2026_map.html` は元データとして解析用に残しています。
+新イベントで差し替えるのは実質 **`event.config.js`** と **`index.html`（メタ＋会場SVG＋凡例）** の2つ。`engine.js`/`engine.css` は共通です。詳細は [RUNBOOK.md](./RUNBOOK.md)。
 
 ## ローカルで確認する
 

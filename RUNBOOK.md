@@ -31,18 +31,19 @@ cd map-<event> && git init && git add -A && git commit -m "chore: scaffold from 
 - 会場SVGのブース配置に合わせて `registerLine(ids, startX, startY, stepX, stepY, w, h, fill, stroke, angle)` で列ごとに座標を定義 → `boothSpecs` を生成。
 - （発展）SVGのブース矩形に `data-booth` を持たせ、エンジンの `getBBox()` で自動取得する方式に切り替えると手打ち不要。
 
-## 5. カテゴリ・凡例
-- `categories` を商材に合わせて調整（food/goods/care/service など）。
-- 会場に特別マーク（水飲み場・待機所等）があれば `legend` に `{color,label}` を追加。無ければ `legend: []`。
-- 特設エリアがあれば `facilities` に `{id,title,category,note,cx,cy}`。
+## 5. カテゴリ・凡例・施設
+- `event.config.js` の `categories` を商材に合わせて調整（food/goods/care/service など）。
+- `event.config.js` の `storageKey` をイベント固有の値に（お気に入りが他イベントと混ざらないよう）。
+- 凡例は **`index.html` の `<svg>` 内 `<g id="legendBadge">`** を編集（記号/色/ラベル）。不要なら中身を空に。
+- 特設エリアがあれば `event.config.js` の `facilities` に `{id,title,category,note,cx,cy}`。
 
-## 6. ブランド / メタ / 計測を設定
-`event.config.js` の `meta` と `index.html` の `<head>` を更新：
-- タイトル・description・canonical・OGP(`og:*`/`twitter:*`)・`og:image` URL
-- GA4 測定ID（`gtag/js?id=` と `config` の2箇所、または `meta.gaId`）
-- 作者リンク / 共有ボタンの飛び先（Instagram投稿URL等）
+## 6. ブランド / メタ / 計測を設定（すべて index.html）
+OGP/GA/タイトルは静的HTML必須のため **`index.html`** 側で設定：
+- `<head>`：タイトル・description・canonical・OGP(`og:*`/`twitter:*`)・`og:image` URL
+- GA4 測定ID（`gtag/js?id=` と `gtag('config', …)` の2箇所）
+- 本文：作者リンク（ヘッダー `work_by`）・共有ボタン（フッター `#shareLink`）の飛び先・出典/確認日（フッター免責）
 - `wrangler.toml` の `name`、独自ドメイン `[[routes]]`
-- `theme` 色（任意）
+- テーマ色は `engine.css` の `:root` 変数、または `index.html` にインライン `<style>` で上書き
 
 ## 7. OGP画像を生成
 - [scripts/gen-ogp.md](./scripts/gen-ogp.md) の手順で 1200×630 の `ogp.png` を作成（地図サムネ＋タイトル＋URL＋作者）。
