@@ -21,3 +21,6 @@ pnpm-debug.log*
 *.swo
 *~
 .DS_Store
+
+# 一時ファイル（検証ハーネス等）
+public/__*.html

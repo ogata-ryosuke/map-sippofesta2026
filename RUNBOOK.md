@@ -77,9 +77,10 @@ cd map-<event> && git init && git add -A && git commit -m "chore: scaffold from 
 - **過不足の調整**：全ブース番号 1..N のうち一覧に無い番号は `vacant:true`（空きブース）にする。
 - 結果を `event.config.js` の `stores` に反映。
 
-## 4. ブース座標（boothSpecs）を作る
-- 会場SVGのブース配置に合わせて `registerLine(ids, startX, startY, stepX, stepY, w, h, fill, stroke, angle)` で列ごとに座標を定義 → `boothSpecs` を生成。
-- （発展）SVGのブース矩形に `data-booth` を持たせ、エンジンの `getBBox()` で自動取得する方式に切り替えると手打ち不要。
+## 4. ブース座標（2方式・engine は両対応）
+- **方式A（boothSpecs）**：`registerLine(ids, startX, startY, stepX, stepY, w, h, fill, stroke, angle)` で列ごとに座標を定義 → `boothSpecs` を生成。
+- **方式B（data-booth・推奨）**：`event.config.js` の `boothSpecs: {}`（空）にすると、engine は SVG内の `.booth-node[data-booth-id]` を使う（座標は `getBBox`）。SVGにブース矩形を直接出力すれば**手打ち不要・ID自己完結**。詳細は [prompts/svg-from-map.md](./prompts/svg-from-map.md)。
+  - ※方式B経路は現行イベント（方式A）の回帰テストでは通らないため、初回採用時に実データで確認する。
 
 ## 5. カテゴリ・凡例・UI文言・施設（すべて event.config.js）
 - `categories` を商材に合わせて調整（food/goods/care/service など）。

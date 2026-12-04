@@ -62,6 +62,8 @@ window.EVENT = {
 
 - ブース総数 N は `engine.js` が `stores`/`boothSpecs` の最大番号から自動導出（ハードコードしない）。
 - meta・OGP・GA4・作者/共有リンク・出典/確認日は、SNSクローラ対策で **`index.html` に静的**（`EVENT-SPECIFIC` マーカーで集約）。
+- **施設・特設エリア（`facilities`）も店舗と同じ一覧要素**：検索・カテゴリ絞り込み・タップ対象。一覧カテゴリは `facilities[].cat`（無ければ `area`＝「🎪 会場エリア」）。マップ上の名称ラベルは**元の会場図に記載があるものだけ**。
+- **回帰テスト**：`npm run verify`（[scripts/verify.mjs](./scripts/verify.mjs)）がヘッドレスChromeで17項目を検証。**イベント差し替え・engine変更の前後で必ず実行**してデグレを検知。
 
 ## 既知の設計メモ / 今後の改善余地
 - **ブース描画は dual-mode（engine 対応済み）**：
