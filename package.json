@@ -5,6 +5,6 @@
   "private": true,
   "scripts": {
     "dev": "npx serve public",
-    "deploy": "npx wrangler pages deploy public"
+    "deploy": "npx wrangler deploy"
   }
 }

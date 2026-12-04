@@ -1,5 +1,7 @@
 name = "map-sippofesta2026"
 compatibility_date = "2025-01-01"
 
-# 静的サイト（ビルド不要）。Cloudflare Pages はこのディレクトリをそのまま配信する。
-pages_build_output_dir = "./public"
+# 静的サイト（ビルド不要）。public/ をそのまま静的アセットとして配信する。
+# corp と同じ Worker + Static Assets 形式。
+[assets]
+directory = "./public"

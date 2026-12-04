@@ -24,26 +24,28 @@ Sippo Festa. 2026 会場マップ。Tailwind（CDN）+ Google Fonts で動く単
 npm run dev     # http://localhost:3000 で public/ を配信
 ```
 
-## デプロイ（Cloudflare Pages / push to deploy）
+## デプロイ（Cloudflare / push to deploy）
 
-`main` への push で Cloudflare Pages が自動ビルド・デプロイします。
-初回のみ Cloudflare ダッシュボードでこのリポジトリを接続してください
-（`corp` と同じ Cloudflare アカウント）。
+`main` への push で Cloudflare が自動デプロイします（`corp` と同じく
+Worker + Static Assets 形式）。初回のみダッシュボードでこのリポジトリを
+接続してください（`corp` と同じ Cloudflare アカウント）。
 
-**Workers & Pages → Create → Pages → Connect to Git** で本リポジトリを選択し、
-以下を設定します。
+現在の Cloudflare は Pages と Workers が「Workers & Pages」に統合されています。
+
+**Workers & Pages → `+ Create application` → `From Git repository`
+→ `Connect GitHub`** で本リポジトリ（`map-sippofesta2026`）を選択し、以下を設定します。
 
 | 項目 | 値 |
 | --- | --- |
 | Production branch | `main` |
-| Framework preset | `None` |
-| Build command | （空欄） |
-| Build output directory | `public` |
+| Build command | （空欄 / ビルド不要） |
+| Deploy command | `npx wrangler deploy`（既定） |
 | Root directory | `/` |
 
-接続後は `main` への push ごとにプレビュー / 本番デプロイが走ります。
+`wrangler.toml` の `[assets] directory = "./public"` を読み取り、`public/` を
+静的アセットとして配信します。接続後は `main` への push ごとに自動デプロイされます。
 
-CLI から手動デプロイする場合（Node.js 22.12+ が必要）:
+CLI から手動デプロイする場合（Node.js 22.12+ が必要。初回は `npx wrangler login`）:
 
 ```bash
 npm run deploy
