@@ -697,7 +697,7 @@
               <div class="min-w-0">
                 <div class="text-xs sm:text-sm font-bold text-stone-800 truncate">${item.name}</div>
                 <div class="flex items-center gap-1.5 mt-0.5">
-                  <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${cat.badge}">${cat.label}</span>
+                  <span class="shrink-0 whitespace-nowrap px-1.5 py-0.2 rounded text-[10px] font-bold ${cat.badge}">${cat.label}</span>
                   <span class="text-[10px] text-stone-400 truncate">${item.note}</span>
                 </div>
               </div>
@@ -721,7 +721,7 @@
               <div class="min-w-0">
                 <div class="text-xs sm:text-sm font-bold text-stone-800 truncate">${item.name}</div>
                 <div class="flex items-center gap-1.5 mt-0.5">
-                  <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${cat.badge}">${cat.label}</span>
+                  <span class="shrink-0 whitespace-nowrap px-1.5 py-0.2 rounded text-[10px] font-bold ${cat.badge}">${cat.label}</span>
                   <span class="text-[10px] text-stone-400 truncate">${item.note}</span>
                 </div>
               </div>
