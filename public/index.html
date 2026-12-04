@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
 
   <!-- Google tag (gtag.js) - GA4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-X65X59TEKJ"></script>
@@ -72,7 +72,8 @@
     .app-shell {
       display: flex;
       flex-direction: column;
-      height: 100dvh;
+      /* ソフトキーボード表示時は VisualViewport の高さに追従（JSで --app-h を更新） */
+      height: var(--app-h, 100dvh);
       width: 100vw;
       overflow: hidden;
     }
@@ -553,6 +554,7 @@
           <input
             id="searchInput"
             type="search"
+            enterkeyhint="search"
             placeholder="番号・店名・キーワードで検索（例: 15, AIRBUGGY, おやつ）"
             class="w-full pl-9 pr-8 py-1.5 text-sm bg-stone-100 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition"
           />
@@ -1533,6 +1535,8 @@
             toggleFavorite(store.id);
             return;
           }
+          // 結果を選んだらキーボードを閉じる
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
           selectBooth(store.id, { scrollList: false, focusMap: true });
         });
 
@@ -1548,6 +1552,16 @@
       clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
       renderStoreList();
     });
+
+    // Enter / キーボードの「検索」キーでフォーカスを外してキーボードを閉じる
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        searchInput.blur();
+      }
+    });
+    // type="search" の決定キー（search イベント）でも閉じる
+    searchInput.addEventListener('search', () => searchInput.blur());
 
     clearSearchBtn.addEventListener('click', () => {
       searchInput.value = '';
@@ -1594,6 +1608,23 @@
       mqMobile.addEventListener('change', (e) => {
         if (!e.matches) { collapsed = false; shell.classList.remove('map-collapsed'); }
       });
+    })();
+
+    // ソフトキーボード表示時に表示領域（VisualViewport）へ高さを追従させ、入力欄をせり上げる
+    (function setupKeyboardViewport() {
+      const root = document.documentElement;
+      function apply() {
+        const vv = window.visualViewport;
+        const h = vv ? vv.height : window.innerHeight;
+        root.style.setProperty('--app-h', h + 'px');
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', apply);
+        window.visualViewport.addEventListener('scroll', apply);
+      }
+      window.addEventListener('resize', apply);
+      window.addEventListener('orientationchange', apply);
+      apply();
     })();
 
     // 初期化実行
