@@ -887,16 +887,20 @@
       el.innerHTML = '';
       if (!LEGEND.length) return;
       const NS = 'http://www.w3.org/2000/svg';
-      const rowH = 22, boxW = 190, boxH = 14 + LEGEND.length * rowH;
+      // 上下対称パディングで白枠に対して中央寄せ
+      const rowH = 22, padY = 8, textX = 36;
+      const maxLen = Math.max(1, ...LEGEND.map(it => (it.label || '').length));
+      const boxW = Math.round(textX + maxLen * 13.2 + 12); // 右パディング12相当
+      const boxH = 2 * padY + LEGEND.length * rowH;
       const rect = document.createElementNS(NS, 'rect');
       Object.entries({ x: 0, y: 0, width: boxW, height: boxH, rx: 10, fill: '#FFFFFF', 'fill-opacity': '0.93', stroke: '#D6D0C4', 'stroke-width': '1.6' })
         .forEach(([k, v]) => rect.setAttribute(k, v));
       el.appendChild(rect);
       LEGEND.forEach((item, i) => {
-        const cy = 21 + i * rowH;
+        const cy = padY + rowH / 2 + i * rowH; // 行中心を等間隔・上下対称に
         el.appendChild(legendSymbol(item.symbol, item.color, 20, cy));
         const t = document.createElementNS(NS, 'text');
-        t.setAttribute('x', 36); t.setAttribute('y', 27 + i * rowH);
+        t.setAttribute('x', textX); t.setAttribute('y', cy + 4.6); // テキストをシンボル中心に合わせる
         t.setAttribute('font-size', '13.5'); t.setAttribute('font-weight', '700');
         t.setAttribute('fill', item.labelColor || '#57534e');
         t.textContent = item.label;
