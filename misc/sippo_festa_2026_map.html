@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sippo Festa. 2026 会場マップ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #FAF8F3;
+      --lawn-light: #DCE5BF;
+      --lawn-deep: #D2DEAA;
+      --plaza-cream: #EFE5D2;
+      --plaza-warm: #E7DAC2;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      overscroll-behavior: none;
+    }
+
+    /* スマホ：上下分割（マップ上・リスト下）/ PC：左右分割 */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+    .map-pane {
+      height: 52%;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #F5F2EA;
+      border-bottom: 2px solid #D6D0C4;
+      touch-action: none;
+      user-select: none;
+    }
+    .list-pane {
+      height: 48%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-paper);
+      overflow: hidden;
+    }
+
+    @media (min-width: 960px) {
+      .app-shell {
+        flex-direction: row;
+      }
+      .map-pane {
+        height: 100%;
+        width: 62%;
+        border-bottom: none;
+        border-right: 2px solid #D6D0C4;
+      }
+      .list-pane {
+        height: 100%;
+        width: 38%;
+      }
+    }
+
+    /* SVG インタラクティブ要素 */
+    .booth-node {
+      cursor: pointer;
+    }
+    .booth-node:hover .booth-shape {
+      filter: brightness(0.95);
+      stroke: #FF5500;
+      stroke-width: 2.2;
+    }
+    .booth-shape {
+      transition: fill 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease, filter 0.18s ease;
+    }
+    .booth-node.is-selected .booth-shape {
+      fill: #FF5700 !important;
+      stroke: #7C2D12 !important;
+      stroke-width: 2.8 !important;
+      filter: url(#highlightGlow);
+    }
+    .booth-node.is-selected .booth-text {
+      fill: #FFFFFF !important;
+      font-weight: 800;
+    }
+    .booth-node.is-favorite .booth-shape {
+      stroke: #D97706;
+      stroke-width: 2;
+    }
+
+    .facility-node {
+      cursor: pointer;
+    }
+    .facility-node:hover .facility-shape {
+      filter: brightness(0.97);
+      stroke: #EA580C;
+      stroke-width: 2.2;
+    }
+    .facility-node.is-selected .facility-shape {
+      stroke: #EA580C !important;
+      stroke-width: 3 !important;
+      filter: url(#highlightGlow);
+    }
+
+    /* ハイライト波紋とピンアニメーション */
+    @keyframes pulseExpand {
+      0% {
+        transform: scale(0.75);
+        opacity: 0.95;
+      }
+      100% {
+        transform: scale(2.35);
+        opacity: 0;
+      }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseExpand 1.45s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes pinBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .pin-bob {
+      animation: pinBob 1.15s ease-in-out infinite;
+    }
+
+    /* スクロールバー装飾 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #C5C0B4;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-stone-800 antialiased">
+
+  <div class="app-shell">
+    <!-- ==================== 左／上部：SF26wmap.pdf 忠実再現 SVG マップ ==================== -->
+    <section class="map-pane" id="mapContainer" aria-label="Sippo Festa 2026 会場マップ">
+      <!-- 左上タイトル＆凡例バッジ -->
+      <div class="absolute top-2 left-2 z-20 flex flex-wrap items-center gap-1.5 bg-white/92 backdrop-blur-sm px-2.5 py-1.5 rounded-xl shadow-sm border border-stone-300">
+        <span class="text-sm font-extrabold text-stone-800">Sippo Festa. 2026 会場 MAP</span>
+        <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-pink-700 bg-pink-50 px-1.5 py-0.5 rounded">💗 ちょっと待っててルーム</span>
+        <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">💧 わんちゃん水飲み場</span>
+      </div>
+
+      <!-- 右上ビュー操作ボタン -->
+      <div class="absolute top-2 right-2 z-20 flex items-center gap-1">
+        <button id="fullMapBtn" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold shadow-sm transition">
+          元の全体表示に戻す
+        </button>
+      </div>
+
+      <!-- 右下ズーム操作ボタン -->
+      <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
+        <button id="zoomInBtn" title="拡大" class="w-9 h-9 rounded-xl bg-white/95 text-stone-800 font-bold text-lg shadow border border-stone-300 flex items-center justify-center hover:bg-stone-100 active:scale-95 transition">＋</button>
+        <button id="zoomOutBtn" title="縮小" class="w-9 h-9 rounded-xl bg-white/95 text-stone-800 font-bold text-lg shadow border border-stone-300 flex items-center justify-center hover:bg-stone-100 active:scale-95 transition">－</button>
+        <button id="resetViewBtn" title="リセット" class="w-9 h-9 rounded-xl bg-white/95 text-stone-800 font-bold text-[11px] shadow border border-stone-300 flex items-center justify-center hover:bg-stone-100 active:scale-95 transition">全体</button>
+      </div>
+
+      <!-- 選択中店舗・エリアのフローティング情報カード -->
+      <div id="floatingCard" class="hidden absolute bottom-3 left-3 right-14 sm:right-auto sm:w-80 z-30 bg-white/96 backdrop-blur-md rounded-2xl shadow-xl border-2 border-orange-500 p-3 transition-all">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span id="fcBooth" class="inline-block px-2 py-0.5 rounded-md bg-orange-600 text-white text-xs font-extrabold"></span>
+              <span id="fcCategory" class="inline-block px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 text-[10px] font-bold"></span>
+            </div>
+            <h2 id="fcName" class="text-sm font-extrabold text-stone-900 truncate"></h2>
+            <p id="fcNote" class="text-[11px] text-stone-500 truncate mt-0.5"></p>
+          </div>
+          <button id="fcClose" class="p-1 text-stone-400 hover:text-stone-700 rounded-lg font-bold" aria-label="閉じる">✕</button>
+        </div>
+        <div id="fcActions" class="mt-2.5 flex items-center gap-2">
+          <a id="fcLink" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition">
+            HP / 公式サイト検索 ↗
+          </a>
+          <button id="fcFavBtn" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-700 text-xs font-bold hover:bg-amber-100 transition">
+            ☆
+          </button>
+        </div>
+      </div>
+
+      <!-- 元のマップ（SF26wmap.pdf）を忠実に再現する SVG キャンバス (viewBox 0 0 820 980) -->
+      <svg id="venueSvg" viewBox="0 0 820 980" class="w-full h-full cursor-grab active:cursor-grabbing" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <!-- ピンク斜めストライプ（エクストリームチャンピオンシップ全国決勝大会） -->
+          <pattern id="pinkStripe" width="14" height="14" patternTransform="rotate(28 0 0)" patternUnits="userSpaceOnUse">
+            <rect width="14" height="14" fill="#FFF7F9" />
+            <rect x="0" y="0" width="6.5" height="14" fill="#F6C6D4" />
+          </pattern>
+
+          <!-- 青系斜めストライプ（ノーズワークスポーツ体験会・飛行犬撮影会） -->
+          <pattern id="blueStripe" width="12" height="12" patternTransform="rotate(28 0 0)" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#F4FAFF" />
+            <rect x="0" y="0" width="5.5" height="12" fill="#A7D3EE" />
+          </pattern>
+
+          <!-- ピンク体験斜めストライプ（エクストリーム体験） -->
+          <pattern id="extPinkStripe" width="10" height="10" patternTransform="rotate(28 0 0)" patternUnits="userSpaceOnUse">
+            <rect width="10" height="10" fill="#FFF2F7" />
+            <rect x="0" y="0" width="4.5" height="10" fill="#F4A7C4" />
+          </pattern>
+
+          <!-- 緑斜めストライプ（わんわん迷路・イベントエリア） -->
+          <pattern id="greenStripe" width="12" height="12" patternTransform="rotate(28 0 0)" patternUnits="userSpaceOnUse">
+            <rect width="12" height="12" fill="#F3FAEE" />
+            <rect x="0" y="0" width="5.5" height="12" fill="#BFE0A5" />
+          </pattern>
+
+          <!-- オレンジ斜めストライプ（ゆめひろば チャペル） -->
+          <pattern id="chapelStripe" width="10" height="10" patternTransform="rotate(28 0 0)" patternUnits="userSpaceOnUse">
+            <rect width="10" height="10" fill="#FFF8EE" />
+            <rect x="0" y="0" width="4.5" height="10" fill="#F5C48D" />
+          </pattern>
+
+          <!-- ハイライト用グローフィルター -->
+          <filter id="highlightGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#FF5700" flood-opacity="0.85" />
+          </filter>
+
+          <!-- ピン用ドロップシャドウ -->
+          <filter id="pinShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#1C1917" flood-opacity="0.25" />
+          </filter>
+        </defs>
+
+        <!-- パン＆ズーム対象レイヤー -->
+        <g id="mapViewport">
+          <!-- マップ外周白背景 -->
+          <rect x="0" y="0" width="820" height="980" fill="#FFFFFF" />
+
+          <!-- ==================== 1. 地形・芝生・円形広場 ==================== -->
+          <!-- 左上〜北側の芝生エリア（124〜132の北側・西側） -->
+          <path d="M 35 235 C 90 150, 215 88, 355 88 C 330 140, 275 215, 195 292 C 145 268, 85 245, 35 235 Z" fill="#DCE5BF" />
+
+          <!-- 右上〜東側の芝生エリア（高松口〜右外周） -->
+          <path d="M 655 88 L 792 88 L 792 615 C 755 600, 710 585, 675 565 C 695 450, 695 250, 655 88 Z" fill="#DCE5BF" />
+
+          <!-- 左下〜立川口周辺の芝生エリア（G・トイレ付近） -->
+          <path d="M 35 725 C 85 718, 130 725, 165 752 C 130 778, 80 792, 35 795 Z" fill="#D5E0B4" />
+
+          <!-- 飲食エリア下部の芝生エリア（立川口〜あけぼの口の間） -->
+          <path d="M 145 928 C 235 865, 360 835, 495 865 L 485 928 Z" fill="#DCE5BF" />
+
+          <!-- 中央の大きな円形・楕円形広場（ベージュ〜クリーム色） -->
+          <path d="M 192 308
+                   C 220 265, 325 236, 445 242
+                   C 565 248, 655 315, 665 445
+                   C 675 575, 650 755, 588 838
+                   C 555 880, 495 868, 435 842
+                   C 345 802, 235 768, 178 725
+                   C 122 680, 128 565, 145 455
+                   C 158 375, 168 340, 192 308 Z"
+                fill="#EFE5D2" stroke="#E2D4BC" stroke-width="2" />
+
+          <!-- 中央広場内の内周淡いゾーン -->
+          <path d="M 225 335
+                   C 265 288, 365 268, 465 278
+                   C 555 288, 615 360, 618 475
+                   C 620 585, 595 725, 545 785
+                   C 485 780, 355 745, 225 695
+                   C 175 655, 178 420, 225 335 Z"
+                fill="#F4ECE0" opacity="0.75" />
+
+          <!-- ==================== 2. 建物・トイレ・設備 ==================== -->
+          <!-- 左側：記念館側 縦長建物（濃いグレー #787878） -->
+          <polygon points="35,252 132,315 68,518 35,518" fill="#787878" />
+
+          <!-- 左側：屋外水道（蛇口アイコン＋ラベル） -->
+          <g id="outdoorWater" transform="translate(82, 535)">
+            <!-- 蛇口SVG -->
+            <path d="M -14 14 L 4 14 L 4 6 C 4 1, 8 -2, 13 -2 L 22 -2 L 22 5 L 14 5 C 12 5, 11 6, 11 8 L 11 14 L 18 14 L 18 20 L -14 20 Z" fill="#9E9E9E" />
+            <rect x="6" y="-8" width="10" height="3" rx="1.5" fill="#9E9E9E" />
+            <rect x="9.5" y="-12" width="3" height="5" fill="#9E9E9E" />
+            <!-- 水滴 -->
+            <path d="M 14.5 23 C 14.5 23, 11 28, 11 30.5 C 11 32.5, 12.6 34, 14.5 34 C 16.4 34, 18 32.5, 18 30.5 C 18 28, 14.5 23, 14.5 23 Z" fill="#63B8E8" />
+            <text x="4" y="47" text-anchor="middle" font-size="11.5" font-weight="800" fill="#333333">屋外水道</text>
+          </g>
+
+          <!-- 左下（立川口付近）：トイレマーク＆緑「G」 -->
+          <g transform="translate(52, 745)">
+            <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke="#555555" stroke-width="1.5" />
+            <!-- 男女ピクトグラム -->
+            <circle cx="-4" cy="-5" r="2" fill="#333" />
+            <path d="M -6 -2 L -2 -2 L -1 6 L -3 6 L -3 10 L -5 10 L -5 6 L -7 6 Z" fill="#333" />
+            <circle cx="4" cy="-5" r="2" fill="#333" />
+            <path d="M 2 -2 L 6 -2 L 8 5 L 5 5 L 5 10 L 3 10 L 3 5 L 1 5 Z" fill="#333" />
+          </g>
+          <g class="facility-node" data-facility="area-g" transform="translate(115, 746)">
+            <rect class="facility-shape" x="0" y="0" width="22" height="22" rx="2" fill="#77B978" />
+            <text x="11" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">G</text>
+          </g>
+
+          <!-- 右上（高松口付近）：濃いグレー建物＋トイレ＋ピンクハート -->
+          <g transform="translate(615, 142)">
+            <polygon points="62,0 148,58 96,132 10,72" fill="#787878" />
+            <!-- トイレ円アイコン -->
+            <circle cx="52" cy="88" r="14" fill="#FFFFFF" />
+            <circle cx="48" cy="83" r="2" fill="#333" />
+            <path d="M 46 86 L 50 86 L 51 94 L 49 94 L 49 98 L 47 98 L 47 94 L 45 94 Z" fill="#333" />
+            <circle cx="56" cy="83" r="2" fill="#333" />
+            <path d="M 54 86 L 58 86 L 60 93 L 57 93 L 57 98 L 55 98 L 55 93 L 53 93 Z" fill="#333" />
+            <!-- ピンクハート（ちょっと待っててルーム） -->
+            <path d="M 96 86 C 96 82, 90 80, 88 84 C 86 80, 80 82, 80 86 C 80 91, 88 96, 88 96 C 88 96, 96 91, 96 86 Z" fill="#F472B6" />
+          </g>
+
+          <!-- 右下（あけぼの口の上）：濃いグレー階段/L字建物＋トイレ＋緑「F」 -->
+          <g transform="translate(712, 692)">
+            <path d="M 45 0 L 80 0 L 80 155 L 0 155 L 0 112 L 22 112 L 22 72 L 45 72 Z" fill="#787878" />
+            <!-- 左下トイレマーク -->
+            <g transform="translate(14, 152)">
+              <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke="#555555" stroke-width="1.5" />
+              <circle cx="-4" cy="-5" r="2" fill="#333" />
+              <path d="M -6 -2 L -2 -2 L -1 6 L -3 6 L -3 10 L -5 10 L -5 6 L -7 6 Z" fill="#333" />
+              <circle cx="4" cy="-5" r="2" fill="#333" />
+              <path d="M 2 -2 L 6 -2 L 8 5 L 5 5 L 5 10 L 3 10 L 3 5 L 1 5 Z" fill="#333" />
+            </g>
+          </g>
+          <g class="facility-node" data-facility="area-f" transform="translate(592, 888)">
+            <rect class="facility-shape" x="0" y="0" width="22" height="22" rx="2" fill="#77B978" />
+            <text x="11" y="15" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">F</text>
+          </g>
+
+          <!-- ==================== 3. 中央広場内の特設エリア・イベントエリア ==================== -->
+          <!-- エクストリームチャンピオンシップ全国決勝大会（ピンク斜線大矩形） -->
+          <g class="facility-node" data-facility="extreme-champ">
+            <rect class="facility-shape" x="172" y="408" width="222" height="156" fill="url(#pinkStripe)" stroke="#E5A9BC" stroke-width="1.5" />
+            <text x="283" y="399" text-anchor="middle" font-size="12.5" font-weight="800" fill="#222222">エクストリームチャンピオンシップ全国決勝大会</text>
+          </g>
+
+          <!-- その真下（南辺）：緑帯「E D C B A」 -->
+          <g transform="translate(218, 574)">
+            <rect x="0" y="0" width="132" height="20" fill="#9FD09A" stroke="#7BB576" stroke-width="1" />
+            <text x="13" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">E</text>
+            <text x="39" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">D</text>
+            <text x="66" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">C</text>
+            <text x="92" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">B</text>
+            <text x="118" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">A</text>
+          </g>
+
+          <!-- ノーズワークスポーツ体験会（青系斜線） -->
+          <g class="facility-node" data-facility="nosework">
+            <text x="415" y="350" text-anchor="middle" font-size="11.5" font-weight="800" fill="#222222">ノーズワークスポーツ</text>
+            <text x="415" y="363" text-anchor="middle" font-size="11.5" font-weight="800" fill="#222222">体験会</text>
+            <rect class="facility-shape" x="394" y="368" width="32" height="32" fill="url(#blueStripe)" stroke="#6FA8DC" stroke-width="1.5" />
+          </g>
+
+          <!-- 飛行犬撮影会（水色系斜線横長ブロック） -->
+          <g class="facility-node" data-facility="flying-dog">
+            <text x="488" y="376" text-anchor="middle" font-size="12" font-weight="800" fill="#222222">飛行犬撮影会</text>
+            <rect class="facility-shape" x="436" y="384" width="104" height="36" fill="url(#blueStripe)" stroke="#6FA8DC" stroke-width="1.5" />
+          </g>
+
+          <!-- エクストリーム体験（ピンク系斜線・縦長矩形） -->
+          <g class="facility-node" data-facility="extreme-exp">
+            <text x="434" y="442" text-anchor="middle" font-size="11" font-weight="800" fill="#222222">エクストリーム</text>
+            <text x="434" y="454" text-anchor="middle" font-size="11" font-weight="800" fill="#222222">体験</text>
+            <rect class="facility-shape" x="412" y="458" width="44" height="42" fill="url(#extPinkStripe)" stroke="#E58CB0" stroke-width="1.5" />
+          </g>
+
+          <!-- わんわん迷路（緑系斜線・縦長矩形） -->
+          <g class="facility-node" data-facility="dog-maze">
+            <rect class="facility-shape" x="472" y="472" width="44" height="44" fill="url(#greenStripe)" stroke="#8EC46B" stroke-width="1.5" />
+            <text x="494" y="529" text-anchor="middle" font-size="11.5" font-weight="800" fill="#222222">わんわん迷路</text>
+          </g>
+
+          <!-- Goal with Dog（黄色系矩形） -->
+          <g class="facility-node" data-facility="goal-with-dog">
+            <text x="442" y="544" text-anchor="middle" font-size="11" font-weight="800" fill="#222222">Goal with Dog</text>
+            <rect class="facility-shape" x="424" y="549" width="32" height="42" fill="#FBF2A6" stroke="#D8C858" stroke-width="1.5" />
+          </g>
+
+          <!-- ゆめひろば チャペル（オレンジ/ベージュ系斜線・縦長矩形） -->
+          <g class="facility-node" data-facility="yume-chapel">
+            <rect class="facility-shape" x="484" y="546" width="32" height="42" fill="url(#chapelStripe)" stroke="#DF9E5B" stroke-width="1.5" />
+            <text x="500" y="601" text-anchor="middle" font-size="11" font-weight="800" fill="#222222">ゆめひろば</text>
+            <text x="500" y="613" text-anchor="middle" font-size="11" font-weight="800" fill="#222222">チャペル</text>
+          </g>
+
+          <!-- フォトスタジオ うちの子トレカ（赤い四角形2つ＋テキスト） -->
+          <g class="facility-node" data-facility="photo-card">
+            <rect class="facility-shape" x="366" y="604" width="22" height="22" fill="#E35D5B" stroke="#B93836" stroke-width="1.2" />
+            <rect class="facility-shape" x="392" y="604" width="22" height="22" fill="#E35D5B" stroke="#B93836" stroke-width="1.2" />
+            <text x="390" y="640" text-anchor="middle" font-size="11" font-weight="800" fill="#222222">フォトスタジオ</text>
+            <text x="390" y="653" text-anchor="middle" font-size="11" font-weight="800" fill="#222222">うちの子トレカ</text>
+          </g>
+
+          <!-- イベントエリア＋インフォメーション＋水飲み場 -->
+          <g class="facility-node" data-facility="event-area">
+            <rect class="facility-shape" x="444" y="636" width="76" height="68" fill="url(#greenStripe)" stroke="#7BB576" stroke-width="1.5" />
+            <text x="482" y="675" text-anchor="middle" font-size="12" font-weight="800" fill="#222222">イベントエリア</text>
+            <!-- 水滴アイコン -->
+            <path d="M 464 708 C 464 708, 460.5 713, 460.5 715.5 C 460.5 717.5, 462 719, 464 719 C 466 719, 467.5 717.5, 467.5 715.5 C 467.5 713, 464 708, 464 708 Z" fill="#63B8E8" />
+          </g>
+
+          <g class="facility-node" data-facility="information">
+            <rect class="facility-shape" x="486" y="706" width="44" height="16" fill="#EB6C6A" stroke="#C44543" stroke-width="1.2" />
+            <line x1="508" y1="722" x2="508" y2="736" stroke="#333333" stroke-width="1.5" />
+            <text x="466" y="750" text-anchor="middle" font-size="12.5" font-weight="800" fill="#222222">インフォメーション</text>
+          </g>
+
+          <!-- 飲食エリア（斜めに傾いた長方形＋上辺に沿う小型トラック/キッチンカー列） -->
+          <g class="facility-node" data-facility="food-area">
+            <g transform="translate(242, 810) rotate(22)">
+              <rect class="facility-shape" x="0" y="0" width="168" height="76" fill="#F5ECD9" stroke="#333333" stroke-width="1.6" />
+              <text x="84" y="44" text-anchor="middle" font-size="15" font-weight="800" fill="#222222">飲食エリア</text>
+            </g>
+            <!-- キッチンカー／小型トラックシルエット列（15台） -->
+            <g id="foodTrucksLayer"></g>
+            <!-- 飲食エリア左上の水飲み場ドロップ -->
+            <path d="M 224 794 C 224 794, 220.5 799, 220.5 801.5 C 220.5 803.5, 222 805, 224 805 C 226 805, 227.5 803.5, 227.5 801.5 C 227.5 799, 224 794, 224 794 Z" fill="#63B8E8" />
+          </g>
+
+          <!-- ==================== 4. 全ブース群（1〜132）動的描画レイヤー ==================== -->
+          <g id="boothsLayer"></g>
+
+          <!-- ==================== 5. 出入口ラベル（外周枠線内側） ==================== -->
+          <g font-size="17.5" font-weight="800" fill="#1F2937">
+            <text x="38" y="226" text-anchor="start">記念館口</text>
+            <text x="782" y="114" text-anchor="end">高松口</text>
+            <text x="38" y="958" text-anchor="start">立川口</text>
+            <text x="782" y="962" text-anchor="end">あけぼの口</text>
+          </g>
+
+          <!-- 外周枠線（濃いグレー #555） -->
+          <rect x="35" y="96" width="757" height="845" fill="none" stroke="#555555" stroke-width="1.8" pointer-events="none" />
+
+          <!-- ==================== 6. ハイライトパルス＆吹き出しピンレイヤー ==================== -->
+          <g id="highlightLayer" pointer-events="none"></g>
+        </g>
+      </svg>
+    </section>
+
+    <!-- ==================== 右／下部：全店舗検索＆リスト ==================== -->
+    <section class="list-pane" aria-label="全店舗リスト">
+      <!-- 検索＆カテゴリ絞り込みバー -->
+      <div class="p-2.5 bg-white border-b border-stone-200 shadow-sm z-10">
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm">🔍</span>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="番号・店名・キーワードで検索（例: 15, AIRBUGGY, おやつ）"
+            class="w-full pl-9 pr-8 py-1.5 text-sm bg-stone-100 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition"
+          />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-bold px-1.5 py-0.5">✕</button>
+        </div>
+
+        <!-- カテゴリ絞り込みチップ -->
+        <div class="flex items-center gap-1.5 mt-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-cat="all" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-700 text-white transition">すべて</button>
+          <button data-cat="food" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">🦴 フード・おやつ</button>
+          <button data-cat="goods" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">👕 ウェアー・グッズ</button>
+          <button data-cat="care" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">✨ ケア・マッサージ</button>
+          <button data-cat="service" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">🐾 体験・その他</button>
+          <button data-cat="favorite" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">★ お気に入り</button>
+        </div>
+
+        <div class="flex items-center justify-between mt-1.5 px-0.5 text-[11px] text-stone-500">
+          <span id="resultCount">全 132 ブースを表示中</span>
+          <span>リストタップでマップをハイライト</span>
+        </div>
+      </div>
+
+      <!-- 店舗リスト本体 -->
+      <div id="storeList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1.5">
+        <!-- JSで動的生成 -->
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. カテゴリ定義＆全132ブース＋特設エリアマスターデータ
+     * =========================================================================
+     */
+    const CATEGORIES = {
+      food:    { label: 'フード・おやつ',   badge: 'bg-orange-100 text-orange-800' },
+      goods:   { label: 'ウェアー・グッズ', badge: 'bg-rose-100 text-rose-800' },
+      care:    { label: 'ケア・マッサージ', badge: 'bg-sky-100 text-sky-800' },
+      service: { label: '体験・その他',     badge: 'bg-purple-100 text-purple-800' }
+    };
+
+    // PDF（SF26wmap.pdf）テキストから抽出した店舗情報（1〜132番）
+    const RAW_STORE_INFO = {
+      1: { name: 'ブース 1', category: 'goods', note: '最下部右端（紫系ブース）' },
+      2: { name: 'ブース 2', category: 'goods', note: '最下部右寄り（紫系ブース）' },
+      3: { name: 'EZOG', category: 'goods', note: '最下部並び（3番）' },
+      4: { name: 'ブース 4', category: 'goods', note: '最下部並び（4番）' },
+      5: { name: 'ThreeB', category: 'goods', note: '最下部並び（5番）' },
+      6: { name: 'AIRBUGGY / (株)ベリー', category: 'goods', note: 'ペットカート・グッズ' },
+      7: { name: 'ブース 7', category: 'goods', note: '最下部並び（7番）' },
+      8: { name: "RAWFOOD PRO'S Diara", category: 'food', note: 'ローフード・フード関連' },
+      9: { name: 'ブース 9', category: 'goods', note: '左下縦列の最下段（紫系）' },
+      10: { name: 'ドッグビストロピーチ', category: 'food', note: '左下縦列（10番）' },
+      11: { name: 'ペットシエスタ国立', category: 'care', note: '左下縦列（11番）' },
+      12: { name: 'ペット家ヨシナガ', category: 'goods', note: '左下縦列の最上段（12番）' },
+      13: { name: 'FUJIDOG', category: 'goods', note: '中央右寄り縦列・下段' },
+      14: { name: 'マーケティングパートナー株式会社', category: 'food', note: '中央右寄り縦列' },
+      15: { name: 'GEWALK', category: 'goods', note: '中央右寄り縦列' },
+      16: { name: 'ドッグフード工房', category: 'food', note: '中央右寄り縦列' },
+      17: { name: 'RiMarvie', category: 'goods', note: '中央右寄り縦列' },
+      18: { name: 'ペットジョーカー', category: 'goods', note: '中央右寄り縦列' },
+      19: { name: 'Nanala', category: 'goods', note: '中央右寄り縦列' },
+      20: { name: 'UNATO', category: 'goods', note: '中央右寄り縦列' },
+      21: { name: 'Dr.WANDEL', category: 'care', note: 'デンタル・ケア関連' },
+      22: { name: '首輪とおやつの専門店 Diange', category: 'goods', note: '首輪・おやつ' },
+      23: { name: 'LAKI', category: 'goods', note: '中央右寄り縦列' },
+      24: { name: 'リュックの Daisuki', category: 'goods', note: 'バッグ・リュック関連' },
+      25: { name: '七色のサカナ', category: 'food', note: 'おさかな・フード' },
+      26: { name: 'オメカシペット', category: 'goods', note: 'ウェアー・アクセサリー' },
+      27: { name: 'Buzz Factory', category: 'goods', note: '中央右寄り縦列' },
+      28: { name: 'きゃなヤギチー', category: 'food', note: '中央右寄り縦列・最上段' },
+      29: { name: 'NAAF PREMIUM FOOD', category: 'food', note: 'プレミアムフード' },
+      30: { name: 'Happier/ONE CAFE', category: 'food', note: 'カフェ・フード' },
+      31: { name: '金虎〜犬とおさかな〜', category: 'food', note: 'おさかな・フード' },
+      32: { name: 'テラケアブラシのブランシュ', category: 'care', note: 'ブラシ・ケア用品' },
+      33: { name: '鹿肉工房', category: 'food', note: '鹿肉・おやつ' },
+      34: { name: 'WAN LIFE', category: 'goods', note: 'ライフスタイル・グッズ' },
+      35: { name: 'wads pet', category: 'goods', note: '中央右寄り縦列（35番）' },
+      36: { name: 'RY Petit', category: 'goods', note: '中央右寄り縦列（36番）' },
+      37: { name: '田舎の逸品本舗', category: 'food', note: 'フード・おやつ' },
+      38: { name: 'ピッコロカーネ by relyon', category: 'goods', note: 'ペットカート' },
+      39: { name: 'ables', category: 'goods', note: '中央右寄り縦列（39番）' },
+      40: { name: 'DEVAN', category: 'goods', note: '中央右寄り縦列（40番）' },
+      41: { name: 'モアリッチ株式会社', category: 'care', note: 'ケア・サプリ関連' },
+      42: { name: 'ベニソンドック・ainowa', category: 'food', note: 'ベニソン・フード' },
+      43: { name: 'わんにゃんぬ〜る', category: 'care', note: '中央右寄り縦列・最上段' },
+      44: { name: 'SUN BULL', category: 'goods', note: '右側斜め列・上端' },
+      45: { name: 'Doggy Box', category: 'goods', note: '右側斜め列（45番）' },
+      46: { name: '仙台牛タン amimaru', category: 'food', note: '牛タン・おやつ' },
+      47: { name: 'Hanamaru', category: 'goods', note: '右側斜め列（47番）' },
+      48: { name: 'BIBICHE', category: 'goods', note: '右側斜め列（48番）' },
+      49: { name: 'braaa', category: 'goods', note: '右側斜め列（49番）' },
+      50: { name: 'ミネターズドッグフード', category: 'food', note: 'ドッグフード' },
+      51: { name: 'enex', category: 'goods', note: '右側斜め列・下端' },
+      52: { name: '日本ペットフード株式会社', category: 'food', note: 'ドッグフード・栄養食' },
+      53: { name: '無添加おやつと犬服の milkypupu', category: 'food', note: '無添加おやつ・犬服' },
+      54: { name: 'natural dog treats LMA', category: 'food', note: 'ナチュラルおやつ' },
+      55: { name: '+ONE', category: 'goods', note: '右側斜め列・上端' },
+      56: { name: '& WANKitchen', category: 'food', note: 'キッチン・フード（上段右寄り下列）' },
+      57: { name: 'tora store', category: 'goods', note: '上段右寄り下列' },
+      58: { name: 'wan-site', category: 'goods', note: '上段右寄り下列' },
+      59: { name: 'Hannah', category: 'goods', note: '上段右寄り下列' },
+      60: { name: 'ワンにゃんかつお', category: 'food', note: 'かつお・おやつ' },
+      61: { name: 'VIVIANA', category: 'goods', note: '上段右寄り下列' },
+      62: { name: 'ブルすけのおみせ by lumica', category: 'goods', note: '上段右寄り下列' },
+      63: { name: '株式会社フロントベル', category: 'goods', note: '上段右寄り下列' },
+      64: { name: 'SANCTUARY', category: 'goods', note: '上段右寄り下列' },
+      65: { name: 'シームーン', category: 'goods', note: '上段右寄り下列' },
+      66: { name: 'napani / わんちゃん応急救護室(C)', category: 'care', note: '上段右寄り下列・左端' },
+      67: { name: 'ユニ・チャーム', category: 'care', note: '上段右寄り上列・右端' },
+      68: { name: '犬 TENNOTTO', category: 'goods', note: '上段右寄り上列' },
+      69: { name: 'LASER STYLE', category: 'goods', note: 'レーザー加工・グッズ' },
+      70: { name: '小型犬歯ブラシ MIGAKENDE', category: 'care', note: '歯ブラシ・オーラルケア' },
+      71: { name: 'AZERIA', category: 'goods', note: '上段右寄り上列' },
+      72: { name: 'KAZOKU', category: 'goods', note: '上段右寄り上列' },
+      73: { name: 'N&R PET', category: 'goods', note: '上段右寄り上列' },
+      74: { name: "Dog's Pantry Citron", category: 'food', note: 'フード・おやつ' },
+      75: { name: "Laughin' dog", category: 'goods', note: '上段右寄り上列' },
+      76: { name: '株式会社からだ想い', category: 'food', note: 'からだ想い・フード' },
+      77: { name: 'CIRCUS', category: 'goods', note: '上段右寄り上列・左端' },
+      78: { name: 'ドレスと刺繍のお店♡DPRS', category: 'goods', note: 'ドレス・刺繍ウェアー' },
+      79: { name: '株式会社クリエイトグループ', category: 'service', note: '上段左寄り下列' },
+      80: { name: 'The Letter', category: 'goods', note: '上段左寄り下列' },
+      81: { name: 'WAFONA', category: 'care', note: 'ケア・グルーミング' },
+      82: { name: 'HAVEPET', category: 'goods', note: '上段左寄り下列' },
+      83: { name: 'Sigma', category: 'goods', note: '上段左寄り下列' },
+      84: { name: 'わんのはな', category: 'food', note: 'おやつ・フード（上段左寄り下列・左端）' },
+      85: { name: 'tanumaison (タヌメゾン)', category: 'goods', note: '上段左寄り上列・右端' },
+      86: { name: 'DOG TIMES', category: 'goods', note: '上段左寄り上列' },
+      87: { name: 'GoldenRabbit', category: 'goods', note: '上段左寄り上列' },
+      88: { name: 'パラコードセイサクジョ ストンピズモ', category: 'goods', note: 'パラコード・リード' },
+      89: { name: 'WHCY', category: 'goods', note: 'ウェアー・レインコート' },
+      90: { name: 'Brabançonne / Zesty Paws', category: 'food', note: 'フード・サプリメント' },
+      91: { name: 'ブルケン・マルタマ', category: 'goods', note: '上段左寄り上列' },
+      92: { name: 'Rayorstudio', category: 'goods', note: '上段左寄り上列' },
+      93: { name: 'マルカイコーポレーション株式会社', category: 'goods', note: '上段左寄り上列' },
+      94: { name: '祭てつ屋', category: 'food', note: '上段左寄り上列・左端' },
+      95: { name: 'ぺこふる', category: 'food', note: '下部左側斜め上列・右端' },
+      96: { name: 'にくきゅうスタンプイベント', category: 'service', note: 'スタンプイベント・体験' },
+      97: { name: '日本エイテックス株式会社', category: 'goods', note: '下部左側斜め上列' },
+      98: { name: "Vet'sLabo", category: 'care', note: 'ベッツラボ・ケア' },
+      99: { name: 'Keep Clean', category: 'care', note: '消臭・ケア関連' },
+      100: { name: '東京メニックス', category: 'care', note: '下部左側斜め上列' },
+      101: { name: 'one affection', category: 'goods', note: '下部左側斜め上列' },
+      102: { name: 'やさしいペットフード Groobee', category: 'food', note: 'ペットフード' },
+      103: { name: 'Luke&Shatz', category: 'goods', note: '下部左側斜め上列' },
+      104: { name: 'レーザー加工のお店 fortuna', category: 'goods', note: 'レーザー加工・名入れ' },
+      105: { name: 'TIALOHA Hawaii', category: 'goods', note: 'ハワイアン・グッズ' },
+      106: { name: 'わんラパにゃんラパ', category: 'goods', note: '下部左側斜め上列・左端' },
+      107: { name: '信州さくらファクトリー', category: 'food', note: '信州・おやつ' },
+      108: { name: 'tane', category: 'goods', note: '下部左側斜め下列' },
+      109: { name: '犬のおやつ屋さん ShinShin', category: 'food', note: 'おやつ屋さん' },
+      110: { name: 'Hygge', category: 'goods', note: '下部左側斜め下列' },
+      111: { name: 'R(アール)', category: 'goods', note: '下部左側斜め下列' },
+      112: { name: 'LOT PREMIER', category: 'goods', note: '下部左側斜め下列' },
+      113: { name: '首輪・リード工房 YOU-I PET(ユイペット)', category: 'goods', note: '首輪・リード工房' },
+      114: { name: 'PEAKY', category: 'goods', note: '下部左側斜め下列' },
+      115: { name: 'ダッドウェイペット', category: 'goods', note: 'ペット用品・おもちゃ' },
+      116: { name: 'Nalaugh', category: 'goods', note: '下部左側斜め下列・左端' },
+      117: { name: 'Happy Smiling', category: 'goods', note: '最上段アーチ・右端' },
+      118: { name: 'Nao ドッグマッサージ', category: 'care', note: 'ドッグマッサージ' },
+      119: { name: 'きゃんナナ', category: 'goods', note: '犬服・ウェアー' },
+      120: { name: 'お魚だよ全員集合', category: 'food', note: 'お魚・おやつ' },
+      121: { name: 'WANDAWAY/マジカ', category: 'goods', note: '最上段アーチ' },
+      122: { name: 'MOMO Marche', category: 'goods', note: 'マルシェ・グッズ' },
+      123: { name: 'Lulu kakao', category: 'goods', note: '最上段アーチ・左端' },
+      124: { name: 'DINGO/team DINGO TOKYO', category: 'goods', note: '北西斜めアーチ・右端' },
+      125: { name: 'POOCHES プーチーズ', category: 'goods', note: '北西斜めアーチ' },
+      126: { name: 'HOZI by sachial', category: 'goods', note: '北西斜めアーチ' },
+      127: { name: 'Radymon', category: 'goods', note: '北西斜めアーチ' },
+      128: { name: 'PURELUXE', category: 'food', note: 'ピュアラックス・フード' },
+      129: { name: 'Petit Blanche', category: 'goods', note: '北西斜めアーチ' },
+      130: { name: 'Buddy-Buddy', category: 'goods', note: '北西斜めアーチ' },
+      131: { name: 'OPEN12', category: 'goods', note: '北西斜めアーチ' },
+      132: { name: "Popu's Natural Dog Cafe", category: 'food', note: '北西斜めアーチ・左端' }
+    };
+
+    // 全132ブース配列を生成（url は空文字なら Google検索へ誘導）
+    const STORES = Array.from({ length: 132 }, (_, idx) => {
+      const num = idx + 1;
+      const info = RAW_STORE_INFO[num] || { name: `ブース ${num}`, category: 'goods', note: 'Sippo Festa 2026 出店ブース' };
+      return {
+        id: String(num),
+        num,
+        name: info.name,
+        category: info.category,
+        note: info.note,
+        url: ''
+      };
+    });
+
+    // マップ上でクリック可能な特設エリア・施設情報
+    const FACILITIES = {
+      'extreme-champ': {
+        id: 'extreme-champ',
+        title: 'エクストリームチャンピオンシップ全国決勝大会',
+        category: '特設競技エリア',
+        note: '中央広場 左やや上のピンク斜線エリア',
+        cx: 283,
+        cy: 486
+      },
+      'nosework': {
+        id: 'nosework',
+        title: 'ノーズワークスポーツ体験会',
+        category: '体験コンテンツ',
+        note: 'エクストリーム会場の右側（青斜線）',
+        cx: 410,
+        cy: 384
+      },
+      'flying-dog': {
+        id: 'flying-dog',
+        title: '飛行犬撮影会',
+        category: '撮影・体験エリア',
+        note: 'ノーズワーク右隣の水色斜線ブロック',
+        cx: 488,
+        cy: 402
+      },
+      'extreme-exp': {
+        id: 'extreme-exp',
+        title: 'エクストリーム体験',
+        category: '体験コンテンツ',
+        note: '飛行犬撮影会の下・ピンク斜線エリア',
+        cx: 434,
+        cy: 479
+      },
+      'dog-maze': {
+        id: 'dog-maze',
+        title: 'わんわん迷路',
+        category: '体験コンテンツ',
+        note: 'エクストリーム体験の右・緑斜線エリア',
+        cx: 494,
+        cy: 494
+      },
+      'goal-with-dog': {
+        id: 'goal-with-dog',
+        title: 'Goal with Dog',
+        category: '体験コンテンツ',
+        note: 'エクストリーム体験の下・黄色エリア',
+        cx: 440,
+        cy: 570
+      },
+      'yume-chapel': {
+        id: 'yume-chapel',
+        title: 'ゆめひろば チャペル',
+        category: 'フォト・特設エリア',
+        note: 'わんわん迷路の下・オレンジ斜線エリア',
+        cx: 500,
+        cy: 567
+      },
+      'photo-card': {
+        id: 'photo-card',
+        title: 'フォトスタジオ うちの子トレカ',
+        category: 'フォトスタジオ',
+        note: '赤い四角形2つが目印のフォトブース',
+        cx: 390,
+        cy: 615
+      },
+      'event-area': {
+        id: 'event-area',
+        title: 'イベントエリア',
+        category: 'メインイベント',
+        note: '広場下部の緑斜線エリア（水飲み場あり）',
+        cx: 482,
+        cy: 670
+      },
+      'information': {
+        id: 'information',
+        title: 'インフォメーション',
+        category: '総合案内',
+        note: 'イベントエリア南側の案内所',
+        cx: 508,
+        cy: 714
+      },
+      'food-area': {
+        id: 'food-area',
+        title: '飲食エリア',
+        category: 'グルメ・キッチンカー',
+        note: '広場下部〜立川口上部のキッチンカー列',
+        cx: 310,
+        cy: 845
+      },
+      'area-f': {
+        id: 'area-f',
+        title: 'F：佐川急便ブース',
+        category: '会場設備・ブース',
+        note: 'あけぼの口寄りの緑「F」ブース',
+        cx: 603,
+        cy: 899
+      },
+      'area-g': {
+        id: 'area-g',
+        title: 'G：二足四足協和国（※5日(土)のみ）',
+        category: '会場設備・ブース',
+        note: '立川口付近の緑「G」ブース',
+        cx: 126,
+        cy: 757
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. 元のマップ（SF26wmap.pdf）の正確なブース座標・回転・色分け定義
+     * =========================================================================
+     */
+    const BOOTH_SPECS = {};
+
+    function registerLine(ids, startX, startY, stepX, stepY, w, h, fill, stroke, angle = 0) {
+      ids.forEach((id, idx) => {
+        BOOTH_SPECS[String(id)] = {
+          x: startX + idx * stepX,
+          y: startY + idx * stepY,
+          w,
+          h,
+          fill,
+          stroke,
+          angle
+        };
+      });
+    }
+
+    function buildAllBoothSpecs() {
+      const coralFill = '#F6A8B8';
+      const coralStroke = '#C96A80';
+      const amberFill = '#F8CF6A';
+      const amberStroke = '#C89B2B';
+      const purpleFill = '#B9A4D6';
+      const purpleStroke = '#7E65A3';
+
+      // 1) 最上段右アーチ（右から左：117, 118, 119, 120, 121, 122, 123）
+      registerLine([117, 118, 119, 120, 121, 122, 123], 566, 185, -34, -1.2, 30, 17, coralFill, coralStroke, 0);
+
+      // 2) 北西斜めアーチ（右から左：124, 125, 126, 127, 128, 129, 130, 131, 132）
+      registerLine([124, 125, 126, 127, 128, 129, 130, 131, 132], 325, 198, -22, 10.5, 22, 14, coralFill, coralStroke, -24);
+
+      // 3) 上段〜中段右寄り 2段アーチ
+      // 上列（左から右）：77〜67
+      registerLine([77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67], 418, 282, 20.5, 6.2, 18, 15, coralFill, coralStroke, 16);
+      // 下列（左から右）：66〜56
+      registerLine([66, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56], 404, 312, 20.5, 6.2, 18, 15, coralFill, coralStroke, 16);
+
+      // 4) 上段〜中段左寄り 2段アーチ
+      // 上列（左から右）：94〜85
+      registerLine([94, 93, 92, 91, 90, 89, 88, 87, 86, 85], 208, 355, 17.5, -8.5, 16, 14, coralFill, coralStroke, -25);
+      // 下列（左から右）：84〜78
+      registerLine([84, 83, 82, 81, 80, 79, 78], 218, 378, 17.5, -8.5, 16, 14, coralFill, coralStroke, -25);
+
+      // 5) 右側〜中右側の斜め2列
+      // 左列（上から下）：44, 45, 46, 47, 48, 49, 50
+      registerLine([44, 45, 46, 47, 48, 49, 50], 574, 486, -8.5, 18.5, 15, 15, amberFill, amberStroke, 24);
+      // 右列（上から下）：55, 54, 53, 52, 51
+      registerLine([55, 54, 53, 52, 51], 605, 412, -8.5, 18.5, 15, 15, amberFill, amberStroke, 24);
+
+      // 6) 中央右寄りの縦2列（イベントエリア右上）
+      // 左列（上から下）：28〜13
+      registerLine([28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13], 525, 605, 0, 16.5, 18, 14.5, amberFill, amberStroke, 0);
+      // 右列（上から下）：43〜29
+      registerLine([43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29], 550, 612, 0, 16.5, 18, 14.5, amberFill, amberStroke, 0);
+
+      // 7) 下部左側の斜め2列（フォトスタジオ〜飲食エリア上部）
+      // 上列（左から右へ斜め）：106〜95
+      registerLine([106, 105, 104, 103, 102, 101, 100, 99, 98, 97, 96, 95], 222, 622, 16.5, 7.5, 15.5, 14.5, coralFill, coralStroke, 24);
+      // 下列（左から右へ斜め）：116〜107
+      registerLine([116, 115, 114, 113, 112, 111, 110, 109, 108, 107], 212, 646, 16.5, 7.5, 15.5, 14.5, coralFill, coralStroke, 24);
+
+      // 8) 左下縦列（12, 11, 10 は黄系、その下 9 は紫系）
+      registerLine([12, 11, 10], 150, 612, 5.5, 22, 22, 18, amberFill, amberStroke, 14);
+      registerLine([9], 167, 682, 0, 0, 24, 20, purpleFill, purpleStroke, 22);
+
+      // 9) 最下部横並び（8〜3 は黄系、2〜1 は紫系）
+      registerLine([8, 7, 6, 5, 4, 3], 260, 742, 24, 10.5, 22, 19, amberFill, amberStroke, 23);
+      registerLine([2, 1], 406, 807, 36, 15.5, 34, 28, purpleFill, purpleStroke, 23);
+    }
+
+    /**
+     * =========================================================================
+     * 3. アプリ状態・DOM要素管理
+     * =========================================================================
+     */
+    const FAVORITES_KEY = 'sippo_festa_2026_fav_v2';
+    let favorites = new Set();
+    try {
+      const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+      if (Array.isArray(raw)) favorites = new Set(raw.map(String));
+    } catch (e) {}
+
+    const state = {
+      selectedBoothId: null,
+      selectedFacilityId: null,
+      searchQuery: '',
+      activeCategory: 'all',
+      scale: 1,
+      tx: 0,
+      ty: 0
+    };
+
+    const svgEl = document.getElementById('venueSvg');
+    const viewportEl = document.getElementById('mapViewport');
+    const boothsLayer = document.getElementById('boothsLayer');
+    const foodTrucksLayer = document.getElementById('foodTrucksLayer');
+    const highlightLayer = document.getElementById('highlightLayer');
+    const storeListEl = document.getElementById('storeList');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const resultCountEl = document.getElementById('resultCount');
+    const floatingCard = document.getElementById('floatingCard');
+    const fcBooth = document.getElementById('fcBooth');
+    const fcCategory = document.getElementById('fcCategory');
+    const fcName = document.getElementById('fcName');
+    const fcNote = document.getElementById('fcNote');
+    const fcActions = document.getElementById('fcActions');
+    const fcLink = document.getElementById('fcLink');
+    const fcFavBtn = document.getElementById('fcFavBtn');
+    const fcClose = document.getElementById('fcClose');
+
+    function getStoreUrl(store) {
+      if (store.url && store.url.trim() !== '') return store.url;
+      return `https://www.google.com/search?q=${encodeURIComponent(`Sippo Festa ${store.name}`)}`;
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites]));
+      } catch (e) {}
+    }
+
+    /**
+     * =========================================================================
+     * 4. キッチンカー列・SVGブース描画
+     * =========================================================================
+     */
+    function renderFoodTrucks() {
+      const NS = 'http://www.w3.org/2000/svg';
+      foodTrucksLayer.innerHTML = '';
+      // 飲食エリア上辺に沿って15台の小型トラックシルエットを配置
+      for (let i = 0; i < 15; i++) {
+        const x = 198 + i * 21;
+        const y = 774 + i * 8.4;
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('transform', `translate(${x}, ${y}) rotate(22)`);
+
+        const body = document.createElementNS(NS, 'rect');
+        body.setAttribute('x', '0');
+        body.setAttribute('y', '0');
+        body.setAttribute('width', '12');
+        body.setAttribute('height', '7');
+        body.setAttribute('rx', '1');
+        body.setAttribute('fill', '#6B7280');
+
+        const cab = document.createElementNS(NS, 'rect');
+        cab.setAttribute('x', '12');
+        cab.setAttribute('y', '1.5');
+        cab.setAttribute('width', '4.5');
+        cab.setAttribute('height', '5.5');
+        cab.setAttribute('rx', '1');
+        cab.setAttribute('fill', '#4B5563');
+
+        const w1 = document.createElementNS(NS, 'circle');
+        w1.setAttribute('cx', '3.5');
+        w1.setAttribute('cy', '7.8');
+        w1.setAttribute('r', '1.6');
+        w1.setAttribute('fill', '#1F2937');
+
+        const w2 = document.createElementNS(NS, 'circle');
+        w2.setAttribute('cx', '13.5');
+        w2.setAttribute('cy', '7.8');
+        w2.setAttribute('r', '1.6');
+        w2.setAttribute('fill', '#1F2937');
+
+        g.appendChild(body);
+        g.appendChild(cab);
+        g.appendChild(w1);
+        g.appendChild(w2);
+        foodTrucksLayer.appendChild(g);
+      }
+    }
+
+    function renderBooths() {
+      const NS = 'http://www.w3.org/2000/svg';
+      boothsLayer.innerHTML = '';
+
+      STORES.forEach(store => {
+        const spec = BOOTH_SPECS[store.id];
+        if (!spec) return;
+
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'booth-node');
+        g.setAttribute('data-booth-id', store.id);
+        if (favorites.has(store.id)) g.classList.add('is-favorite');
+        if (state.selectedBoothId === store.id) g.classList.add('is-selected');
+
+        const cx = spec.x + spec.w / 2;
+        const cy = spec.y + spec.h / 2;
+        if (spec.angle) {
+          g.setAttribute('transform', `rotate(${spec.angle} ${cx} ${cy})`);
+        }
+
+        const rect = document.createElementNS(NS, 'rect');
+        rect.setAttribute('class', 'booth-shape');
+        rect.setAttribute('x', spec.x);
+        rect.setAttribute('y', spec.y);
+        rect.setAttribute('width', spec.w);
+        rect.setAttribute('height', spec.h);
+        rect.setAttribute('rx', '2');
+        rect.setAttribute('fill', spec.fill);
+        rect.setAttribute('stroke', spec.stroke);
+        rect.setAttribute('stroke-width', '1.1');
+
+        const text = document.createElementNS(NS, 'text');
+        text.setAttribute('class', 'booth-text');
+        text.setAttribute('x', cx);
+        text.setAttribute('y', cy + 3.2);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', store.num >= 100 ? '7.6' : '8.6');
+        text.setAttribute('font-weight', '800');
+        text.setAttribute('fill', '#1F2937');
+        text.textContent = store.id;
+
+        g.appendChild(rect);
+        g.appendChild(text);
+
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectBooth(store.id, { scrollList: true, focusMap: true });
+        });
+
+        boothsLayer.appendChild(g);
+      });
+    }
+
+    // 特設エリア・施設のクリックイベント登録
+    document.querySelectorAll('.facility-node').forEach(node => {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const facId = node.dataset.facility;
+        if (FACILITIES[facId]) {
+          selectFacility(facId, { focusMap: true });
+        }
+      });
+    });
+
+    /**
+     * =========================================================================
+     * 5. ハイライト描画（パルスリング＆吹き出しピン）
+     * =========================================================================
+     */
+    function clearHighlights() {
+      highlightLayer.innerHTML = '';
+      document.querySelectorAll('.booth-node').forEach(el => el.classList.remove('is-selected'));
+      document.querySelectorAll('.facility-node').forEach(el => el.classList.remove('is-selected'));
+      document.querySelectorAll('.store-row').forEach(el => {
+        el.classList.remove('ring-2', 'ring-orange-500', 'bg-orange-50');
+        el.classList.add('bg-white');
+      });
+    }
+
+    function drawHighlightAt(cx, cy, titleText, radius = 18) {
+      const NS = 'http://www.w3.org/2000/svg';
+      highlightLayer.innerHTML = '';
+
+      // 拡大パルスリング
+      const ring = document.createElementNS(NS, 'circle');
+      ring.setAttribute('cx', cx);
+      ring.setAttribute('cy', cy);
+      ring.setAttribute('r', radius);
+      ring.setAttribute('fill', 'rgba(255, 87, 0, 0.22)');
+      ring.setAttribute('stroke', '#FF5700');
+      ring.setAttribute('stroke-width', '3');
+      ring.setAttribute('class', 'pulse-ring');
+      highlightLayer.appendChild(ring);
+
+      // 中心マーカー点
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', cx);
+      dot.setAttribute('cy', cy);
+      dot.setAttribute('r', '5');
+      dot.setAttribute('fill', '#FF5700');
+      dot.setAttribute('stroke', '#FFFFFF');
+      dot.setAttribute('stroke-width', '1.8');
+      highlightLayer.appendChild(dot);
+
+      // バウンドする吹き出しピン
+      const pinG = document.createElementNS(NS, 'g');
+      pinG.setAttribute('class', 'pin-bob');
+      pinG.setAttribute('filter', 'url(#pinShadow)');
+
+      const label = titleText.length > 18 ? titleText.slice(0, 17) + '…' : titleText;
+      const boxW = Math.min(210, Math.max(76, label.length * 8.2 + 20));
+      const boxH = 22;
+      const pinBaseY = cy - 12;
+      const boxX = Math.max(42, Math.min(784 - boxW, cx - boxW / 2));
+      const boxY = Math.max(102, pinBaseY - boxH - 6);
+
+      const tri = document.createElementNS(NS, 'polygon');
+      tri.setAttribute('points', `${cx - 6},${boxY + boxH} ${cx + 6},${boxY + boxH} ${cx},${boxY + boxH + 7}`);
+      tri.setAttribute('fill', '#FF5700');
+
+      const box = document.createElementNS(NS, 'rect');
+      box.setAttribute('x', boxX);
+      box.setAttribute('y', boxY);
+      box.setAttribute('width', boxW);
+      box.setAttribute('height', boxH);
+      box.setAttribute('rx', '11');
+      box.setAttribute('fill', '#FF5700');
+      box.setAttribute('stroke', '#FFFFFF');
+      box.setAttribute('stroke-width', '1.4');
+
+      const txt = document.createElementNS(NS, 'text');
+      txt.setAttribute('x', boxX + boxW / 2);
+      txt.setAttribute('y', boxY + 14.5);
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', '9.5');
+      txt.setAttribute('font-weight', '800');
+      txt.setAttribute('fill', '#FFFFFF');
+      txt.textContent = label;
+
+      pinG.appendChild(tri);
+      pinG.appendChild(box);
+      pinG.appendChild(txt);
+      highlightLayer.appendChild(pinG);
+    }
+
+    /**
+     * =========================================================================
+     * 6. ズーム＆パン制御（viewBox 820x980 基準）
+     * =========================================================================
+     */
+    function applyViewportTransform(animate = false) {
+      viewportEl.style.transition = animate ? 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      viewportEl.setAttribute('transform', `translate(${state.tx}, ${state.ty}) scale(${state.scale})`);
+    }
+
+    function clampViewport() {
+      const minScale = 0.85;
+      const maxScale = 4.2;
+      state.scale = Math.min(maxScale, Math.max(minScale, state.scale));
+      const maxTx = 500 * state.scale;
+      const minTx = 820 - 1320 * state.scale;
+      const maxTy = 550 * state.scale;
+      const minTy = 980 - 1530 * state.scale;
+      state.tx = Math.min(maxTx, Math.max(minTx, state.tx));
+      state.ty = Math.min(maxTy, Math.max(minTy, state.ty));
+    }
+
+    function focusMapOn(cx, cy, targetScale = 2.1, animate = true) {
+      state.scale = Math.min(4.2, Math.max(1.0, targetScale));
+      state.tx = 410 - cx * state.scale;
+      state.ty = 490 - cy * state.scale;
+      clampViewport();
+      applyViewportTransform(animate);
+    }
+
+    function resetFullMap(animate = true) {
+      state.scale = 1;
+      state.tx = 0;
+      state.ty = 0;
+      applyViewportTransform(animate);
+    }
+
+    document.getElementById('fullMapBtn').addEventListener('click', () => {
+      resetFullMap(true);
+    });
+
+    document.getElementById('resetViewBtn').addEventListener('click', () => {
+      resetFullMap(true);
+    });
+
+    document.getElementById('zoomInBtn').addEventListener('click', () => {
+      const cx = (410 - state.tx) / state.scale;
+      const cy = (490 - state.ty) / state.scale;
+      focusMapOn(cx, cy, state.scale * 1.35, true);
+    });
+
+    document.getElementById('zoomOutBtn').addEventListener('click', () => {
+      const cx = (410 - state.tx) / state.scale;
+      const cy = (490 - state.ty) / state.scale;
+      state.scale = Math.max(0.85, state.scale / 1.35);
+      state.tx = 410 - cx * state.scale;
+      state.ty = 490 - cy * state.scale;
+      clampViewport();
+      applyViewportTransform(true);
+    });
+
+    // ドラッグ＆スワイプパン操作
+    let dragging = false;
+    let dragOrigin = { x: 0, y: 0, tx: 0, ty: 0 };
+
+    function clientToSvgUnit(clientX, clientY) {
+      const rect = svgEl.getBoundingClientRect();
+      const scale = Math.max(820 / rect.width, 980 / rect.height);
+      return { x: clientX * scale, y: clientY * scale };
+    }
+
+    svgEl.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.booth-node') || e.target.closest('.facility-node')) return;
+      dragging = true;
+      const pt = clientToSvgUnit(e.clientX, e.clientY);
+      dragOrigin = { x: pt.x, y: pt.y, tx: state.tx, ty: state.ty };
+      svgEl.setPointerCapture(e.pointerId);
+    });
+
+    svgEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const pt = clientToSvgUnit(e.clientX, e.clientY);
+      state.tx = dragOrigin.tx + (pt.x - dragOrigin.x);
+      state.ty = dragOrigin.ty + (pt.y - dragOrigin.y);
+      clampViewport();
+      applyViewportTransform(false);
+    });
+
+    svgEl.addEventListener('pointerup', () => { dragging = false; });
+    svgEl.addEventListener('pointercancel', () => { dragging = false; });
+
+    svgEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.18 : 0.85;
+      const cx = (410 - state.tx) / state.scale;
+      const cy = (490 - state.ty) / state.scale;
+      focusMapOn(cx, cy, state.scale * factor, false);
+    }, { passive: false });
+
+    /**
+     * =========================================================================
+     * 7. ブース選択・施設選択・リスト連動
+     * =========================================================================
+     */
+    function selectBooth(id, { scrollList = false, focusMap = true } = {}) {
+      state.selectedBoothId = id;
+      state.selectedFacilityId = null;
+      clearHighlights();
+
+      if (!id) {
+        floatingCard.classList.add('hidden');
+        return;
+      }
+
+      const store = STORES.find(s => s.id === String(id));
+      const spec = BOOTH_SPECS[String(id)];
+      if (!store || !spec) return;
+
+      const boothEl = boothsLayer.querySelector(`[data-booth-id="${store.id}"]`);
+      if (boothEl) boothEl.classList.add('is-selected');
+
+      const cx = spec.x + spec.w / 2;
+      const cy = spec.y + spec.h / 2;
+      drawHighlightAt(cx, cy, `${store.id}: ${store.name}`, 16);
+
+      if (focusMap) {
+        focusMapOn(cx, cy, Math.max(state.scale, 2.2), true);
+      }
+
+      // フローティングカード更新
+      const cat = CATEGORIES[store.category] || CATEGORIES.goods;
+      fcBooth.textContent = `ブース ${store.id}`;
+      fcCategory.textContent = cat.label;
+      fcCategory.className = `inline-block px-2 py-0.5 rounded-md text-[10px] font-bold ${cat.badge}`;
+      fcName.textContent = store.name;
+      fcNote.textContent = store.note;
+      fcActions.classList.remove('hidden');
+      fcLink.href = getStoreUrl(store);
+      fcLink.textContent = store.url ? '公式HPを開く ↗' : 'HP / 公式サイト検索 ↗';
+      fcFavBtn.textContent = favorites.has(store.id) ? '★ 保存済' : '☆ お気に入り';
+      floatingCard.classList.remove('hidden');
+
+      // リスト側ハイライト＆スクロール
+      const row = storeListEl.querySelector(`[data-row-id="${store.id}"]`);
+      if (row) {
+        row.classList.remove('bg-white');
+        row.classList.add('ring-2', 'ring-orange-500', 'bg-orange-50');
+        if (scrollList) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function selectFacility(facId, { focusMap = true } = {}) {
+      const fac = FACILITIES[facId];
+      if (!fac) return;
+
+      state.selectedBoothId = null;
+      state.selectedFacilityId = facId;
+      clearHighlights();
+
+      const facEl = document.querySelector(`.facility-node[data-facility="${facId}"]`);
+      if (facEl) facEl.classList.add('is-selected');
+
+      drawHighlightAt(fac.cx, fac.cy, fac.title, 24);
+
+      if (focusMap) {
+        focusMapOn(fac.cx, fac.cy, Math.max(state.scale, 1.85), true);
+      }
+
+      fcBooth.textContent = '会場エリア';
+      fcCategory.textContent = fac.category;
+      fcCategory.className = 'inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800';
+      fcName.textContent = fac.title;
+      fcNote.textContent = fac.note;
+      fcActions.classList.add('hidden');
+      floatingCard.classList.remove('hidden');
+    }
+
+    fcClose.addEventListener('click', () => {
+      state.selectedBoothId = null;
+      state.selectedFacilityId = null;
+      clearHighlights();
+      floatingCard.classList.add('hidden');
+    });
+
+    fcFavBtn.addEventListener('click', () => {
+      if (!state.selectedBoothId) return;
+      toggleFavorite(state.selectedBoothId);
+    });
+
+    function toggleFavorite(id) {
+      if (favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
+      saveFavorites();
+
+      const boothEl = boothsLayer.querySelector(`[data-booth-id="${id}"]`);
+      if (boothEl) boothEl.classList.toggle('is-favorite', favorites.has(id));
+
+      if (state.selectedBoothId === id) {
+        fcFavBtn.textContent = favorites.has(id) ? '★ 保存済' : '☆ お気に入り';
+      }
+      renderStoreList();
+    }
+
+    /**
+     * =========================================================================
+     * 8. 全店舗リスト描画（検索・カテゴリ絞り込み）
+     * =========================================================================
+     */
+    function renderStoreList() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = STORES.filter(store => {
+        if (state.activeCategory === 'favorite') {
+          if (!favorites.has(store.id)) return false;
+        } else if (state.activeCategory !== 'all') {
+          if (store.category !== state.activeCategory) return false;
+        }
+        if (!q) return true;
+        return (
+          store.id.toLowerCase().includes(q) ||
+          store.name.toLowerCase().includes(q) ||
+          store.note.toLowerCase().includes(q)
+        );
+      });
+
+      resultCountEl.textContent = `${filtered.length} 件 / 全 ${STORES.length} ブース`;
+
+      if (filtered.length === 0) {
+        storeListEl.innerHTML = `
+          <div class="text-center py-8 text-stone-400 text-xs">
+            <p class="text-xl mb-1">🐾</p>
+            <p>一致するブースが見つかりませんでした</p>
+          </div>
+        `;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach(store => {
+        const cat = CATEGORIES[store.category] || CATEGORIES.goods;
+        const spec = BOOTH_SPECS[store.id] || { fill: '#F3F4F6', stroke: '#9CA3AF' };
+        const isFav = favorites.has(store.id);
+        const isSel = state.selectedBoothId === store.id;
+
+        const row = document.createElement('div');
+        row.setAttribute('data-row-id', store.id);
+        row.className = `store-row flex items-center justify-between gap-2 p-2 rounded-xl border border-stone-200 cursor-pointer transition hover:border-orange-400 ${
+          isSel ? 'ring-2 ring-orange-500 bg-orange-50' : 'bg-white'
+        }`;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-xs font-extrabold border"
+                  style="background:${spec.fill}; border-color:${spec.stroke}; color:#1F2937;">
+              ${store.id}
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold text-stone-800 truncate">${store.name}</div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${cat.badge}">${cat.label}</span>
+                <span class="text-[10px] text-stone-400 truncate">${store.note}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <a href="${getStoreUrl(store)}" target="_blank" rel="noopener noreferrer"
+               class="hp-btn px-2 py-1 rounded-lg bg-stone-100 hover:bg-orange-100 text-stone-700 hover:text-orange-700 text-[11px] font-bold transition">
+              ${store.url ? 'HP ↗' : 'HP検索 ↗'}
+            </a>
+            <button class="fav-btn w-7 h-7 rounded-lg flex items-center justify-center text-sm transition ${
+              isFav ? 'bg-amber-100 text-amber-500' : 'bg-stone-50 text-stone-300 hover:text-amber-400'
+            }" aria-label="お気に入り切替">
+              ${isFav ? '★' : '☆'}
+            </button>
+          </div>
+        `;
+
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('.hp-btn')) return;
+          if (e.target.closest('.fav-btn')) {
+            e.stopPropagation();
+            toggleFavorite(store.id);
+            return;
+          }
+          selectBooth(store.id, { scrollList: false, focusMap: true });
+        });
+
+        frag.appendChild(row);
+      });
+
+      storeListEl.innerHTML = '';
+      storeListEl.appendChild(frag);
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+      renderStoreList();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderStoreList();
+    });
+
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        state.activeCategory = chip.dataset.cat;
+        document.querySelectorAll('.cat-chip').forEach(c => {
+          const active = c === chip;
+          c.classList.toggle('bg-emerald-700', active);
+          c.classList.toggle('text-white', active);
+          if (!active) {
+            if (c.dataset.cat === 'favorite') {
+              c.classList.add('bg-amber-50', 'text-amber-800');
+            } else {
+              c.classList.add('bg-stone-100', 'text-stone-700');
+            }
+          } else {
+            c.classList.remove('bg-stone-100', 'text-stone-700', 'bg-amber-50', 'text-amber-800');
+          }
+        });
+        renderStoreList();
+      });
+    });
+
+    // 初期化実行
+    buildAllBoothSpecs();
+    renderFoodTrucks();
+    renderBooths();
+    renderStoreList();
+  </script>
+</body>
+</html>
