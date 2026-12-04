@@ -174,12 +174,6 @@
         </a>
       </div>
 
-      <!-- 右上：凡例バッジ -->
-      <div class="absolute top-2 right-2 z-20 flex flex-col items-start gap-1 bg-white/92 backdrop-blur-sm px-2 py-1.5 rounded-xl shadow-sm border border-stone-300">
-        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-pink-700 bg-pink-50 px-1.5 py-0.5 rounded">💗 ちょっと待っててルーム</span>
-        <span class="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">💧 わんちゃんの水飲み場</span>
-      </div>
-
       <!-- 右下ズーム操作ボタン -->
       <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
         <button id="zoomInBtn" title="拡大" class="w-9 h-9 rounded-xl bg-white/95 text-stone-800 font-bold text-lg shadow border border-stone-300 flex items-center justify-center hover:bg-stone-100 active:scale-95 transition">＋</button>
@@ -457,6 +451,17 @@
 
           <!-- ==================== 6. ハイライトパルス＆吹き出しピンレイヤー ==================== -->
           <g id="highlightLayer" pointer-events="none"></g>
+        </g>
+
+        <!-- ==================== 右上：凡例（パン・ズームに追従しない固定オーバーレイ） ==================== -->
+        <g id="legendBadge" transform="translate(600, 16)" pointer-events="none" font-family="'M PLUS Rounded 1c','Inter',sans-serif">
+          <rect x="0" y="0" width="190" height="58" rx="10" fill="#FFFFFF" fill-opacity="0.93" stroke="#D6D0C4" stroke-width="1.6" />
+          <!-- ちょっと待っててルーム（ピンクハート） -->
+          <path d="M 96 86 C 96 82, 90 80, 88 84 C 86 80, 80 82, 80 86 C 80 91, 88 96, 88 96 C 88 96, 96 91, 96 86 Z" fill="#F472B6" transform="translate(-68, -67)" />
+          <text x="36" y="27" font-size="13.5" font-weight="700" fill="#BE185D">ちょっと待っててルーム</text>
+          <!-- わんちゃんの水飲み場（水色ドロップ） -->
+          <path d="M 224 794 C 224 794, 220.5 799, 220.5 801.5 C 220.5 803.5, 222 805, 224 805 C 226 805, 227.5 803.5, 227.5 801.5 C 227.5 799, 224 794, 224 794 Z" fill="#63B8E8" transform="translate(13, 32) scale(2) translate(-220.5, -794)" />
+          <text x="36" y="49" font-size="13.5" font-weight="700" fill="#0369A1">わんちゃんの水飲み場</text>
         </g>
       </svg>
     </section>
