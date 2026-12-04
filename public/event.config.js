@@ -201,12 +201,20 @@
         cx: 500,
         cy: 567
       },
-      'photo-card': {
-        id: 'photo-card',
-        title: 'フォトスタジオ うちの子トレカ',
-        category: 'フォトスタジオ',
-        note: '赤い四角形2つが目印のフォトブース',
-        cx: 390,
+      'photo-studio': {
+        id: 'photo-studio',
+        title: 'フォトスタジオ',
+        category: 'フォト・撮影',
+        note: '赤い四角が目印（左）',
+        cx: 377,
+        cy: 615
+      },
+      'uchinoko-card': {
+        id: 'uchinoko-card',
+        title: 'うちの子トレカ',
+        category: 'フォト・トレカ',
+        note: '赤い四角が目印（右）',
+        cx: 403,
         cy: 615
       },
       'event-area': {
