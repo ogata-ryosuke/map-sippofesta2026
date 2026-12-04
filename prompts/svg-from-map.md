@@ -131,6 +131,7 @@ SVGは「会場の再現」だけでなく、**エンジンが依存するID/ク
 - `data-facility` は `event.config.js` の `facilities` キーと**完全一致**。施設は一覧にも出る（`facilities[].cat`＝一覧カテゴリ、無ければ `area`）。
 - 特設エリアは `fill="url(#…Stripe)"` を使うと"らしく"なる。トイレ/建物は `#787878` のポリゴン＋白丸アイコン等。
 - **1図形＝1施設**。元PDFで2店舗が一体なら分けて別 `facility-node` にする（例：フォトスタジオ／うちの子トレカ）。
+- **マップ上の名称ラベル表示の基準（忠実再現）：元の会場図に名称が記載されている施設・エリアだけ `<text>` ラベルを入れる。記載がなければ図形/アイコンのみ**（名称はタップのカード＆一覧で補完される。`facility-node` 自体は記載の有無に関わらず置き、クリック可能にする）。
 
 ### ブース（2方式）
 **方式A（現行・boothSpecs）**：ブースは SVGに描かず `boothsLayer` を空にし、engine が `event.config.js` の `boothSpecs` から下記を生成する。生成されるDOMは参考：
@@ -170,7 +171,9 @@ SVGは「会場の再現」だけでなく、**エンジンが依存するID/ク
    <g id="legendBadge" transform="translate(45,106)" pointer-events="none"
       font-family="'M PLUS Rounded 1c','Inter',sans-serif"></g>
 5. クリック可能な施設/特設エリアは <g class="facility-node" data-facility="英小文字ID">、中の図形は
-   <rect class="facility-shape" .../>（特設は fill="url(#…Stripe)" 可）＋ <text>。1図形=1施設（一体表記は分割）。
+   <rect class="facility-shape" .../>（特設は fill="url(#…Stripe)" 可）。1図形=1施設（一体表記は分割）。
+   名称 <text> は【元の会場図に名称の記載があるものだけ】入れる（記載が無ければ図形/アイコンのみ。
+   facility-node 自体は記載の有無に関わらず置きクリック可能にする）。
 6. ブースは boothsLayer 内に <g class="booth-node" data-booth-id="番号"> で直接描く
    （rect class="booth-shape" rx=2 stroke-width=1.1、text class="booth-text" font-size 8.6/7.6 fill #1F2937、
     番号=出店社リストのブースNo.、欠番=空きも矩形は描く）。回転列は transform="rotate(angle cx cy)"。
