@@ -1537,6 +1537,8 @@
           }
           // 結果を選んだらキーボードを閉じる
           if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          // 次はマップを見たいので、畳んでいたマップを元サイズに戻す
+          expandMapView();
           selectBooth(store.id, { scrollList: false, focusMap: true });
         });
 
@@ -1579,6 +1581,7 @@
     });
 
     // スマホ：リストを下スクロールするとマップを畳み、先頭付近に戻すと元に戻す（スクロール領域を広く）
+    let expandMapView = () => {}; // 折りたたみ機能から実体を代入（店舗タップでマップを元サイズへ）
     (function setupCollapseOnScroll() {
       const shell = document.querySelector('.app-shell');
       const mqMobile = window.matchMedia('(max-width: 959px)');
@@ -1586,17 +1589,19 @@
       const EXPAND_AT = 12;   // これ以下まで戻したら戻す（ヒステリシスでちらつき防止）
       let collapsed = false;
       let ticking = false;
+      let suppressUntil = 0;  // この時刻までは自動折りたたみを抑制
+
+      function setCollapsed(v) {
+        collapsed = v;
+        shell.classList.toggle('map-collapsed', v);
+      }
 
       function update() {
         ticking = false;
+        if (performance.now() < suppressUntil) return;
         const top = storeListEl.scrollTop;
-        if (!collapsed && top > COLLAPSE_AT) {
-          collapsed = true;
-          shell.classList.add('map-collapsed');
-        } else if (collapsed && top < EXPAND_AT) {
-          collapsed = false;
-          shell.classList.remove('map-collapsed');
-        }
+        if (!collapsed && top > COLLAPSE_AT) setCollapsed(true);
+        else if (collapsed && top < EXPAND_AT) setCollapsed(false);
       }
 
       storeListEl.addEventListener('scroll', () => {
@@ -1606,8 +1611,14 @@
 
       // デスクトップ（左右分割）に切り替わったら折りたたみを解除
       mqMobile.addEventListener('change', (e) => {
-        if (!e.matches) { collapsed = false; shell.classList.remove('map-collapsed'); }
+        if (!e.matches) setCollapsed(false);
       });
+
+      // 外部公開：店舗タップ時などにマップを元サイズへ戻す（直後の自動折りたたみを少し抑制）
+      expandMapView = function () {
+        setCollapsed(false);
+        suppressUntil = performance.now() + 450;
+      };
     })();
 
     // ソフトキーボード表示時に表示領域（VisualViewport）へ高さを追従させ、入力欄をせり上げる
